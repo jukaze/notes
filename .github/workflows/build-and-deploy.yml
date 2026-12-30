@@ -1,0 +1,169 @@
+name: Build APK Release & Deploy GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "release-and-pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Compilar APK e publicar Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clonar repositório
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Garantir utilitários necessários
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends curl unzip zip ca-certificates tar
+
+      - name: Cache do JDK 17 portátil e Android SDK 35
+        uses: actions/cache@v4
+        with:
+          path: |
+            .build/jdk
+            .build/android-sdk
+          key: ${{ runner.os }}-anotacoes-sdk-${{ hashFiles('Makefile') }}
+          restore-keys: |
+            ${{ runner.os }}-anotacoes-sdk-
+
+      - name: Ler versão do projeto
+        id: version
+        run: |
+          VERSION_NAME="$(grep -E '^VERSION_NAME[[:space:]]*:=' Makefile | head -n 1 | sed 's/.*:=[[:space:]]*//' | tr -d '[:space:]')"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG_NAME="${GITHUB_REF#refs/tags/}"
+          else
+            TAG_NAME="v${VERSION_NAME}"
+          fi
+          echo "name=${VERSION_NAME}" >> "${GITHUB_OUTPUT}"
+          echo "tag=${TAG_NAME}" >> "${GITHUB_OUTPUT}"
+
+      - name: Configurar keystore opcional (Secrets)
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p .build
+          if [ -n "${KEYSTORE_B64}" ] && [ -n "${STORE_PASS}" ] && [ -n "${KEY_ALIAS}" ]; then
+            printf '%s' "${KEYSTORE_B64}" | base64 --decode > .build/release.keystore
+            echo "custom=true" >> "${GITHUB_OUTPUT}"
+            echo "KEYSTORE_PATH=.build/release.keystore" >> "${GITHUB_ENV}"
+            echo "Usando keystore de release configurada nos Secrets."
+          else
+            echo "custom=false" >> "${GITHUB_OUTPUT}"
+            echo "KEYSTORE_PATH=.build/debug.keystore" >> "${GITHUB_ENV}"
+            echo "Secrets de assinatura não definidos; usando keystore debug gerada pelo Makefile."
+          fi
+
+      - name: Compilar APK Release (Makefile nativo)
+        env:
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ "${{ steps.signing.outputs.custom }}" = "true" ]; then
+            EFFECTIVE_KEY_PASS="${KEY_PASS:-$STORE_PASS}"
+            make release \
+              KEYSTORE="${PWD}/${KEYSTORE_PATH}" \
+              KEY_ALIAS="${KEY_ALIAS}" \
+              STORE_PASS="${STORE_PASS}" \
+              KEY_PASS="${EFFECTIVE_KEY_PASS}"
+          else
+            make release
+          fi
+
+      - name: Preparar arquivos da Release
+        run: |
+          APK_OUT="anotacoes-v${{ steps.version.outputs.name }}.apk"
+          cp .build/out/app-release.apk "${APK_OUT}"
+          sha256sum "${APK_OUT}" > "${APK_OUT}.sha256"
+          echo "APK_FILE=${APK_OUT}" >> "${GITHUB_ENV}"
+          echo "SHA_FILE=${APK_OUT}.sha256" >> "${GITHUB_ENV}"
+
+          awk -v ver="${{ steps.version.outputs.name }}" '
+            $0 ~ "^## " ver " " { found=1; print; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > release_notes.md
+
+          if [ ! -s release_notes.md ]; then
+            echo "Release automática do aplicativo **Anotações v${{ steps.version.outputs.name }}**." > release_notes.md
+          fi
+
+      - name: Enviar APK como artefato do workflow
+        uses: actions/upload-artifact@v4
+        with:
+          name: anotacoes-v${{ steps.version.outputs.name }}-apk
+          path: |
+            ${{ env.APK_FILE }}
+            ${{ env.SHA_FILE }}
+
+      - name: Publicar APK nas GitHub Releases
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: Anotações ${{ steps.version.outputs.tag }}
+          body_path: release_notes.md
+          make_latest: "true"
+          files: |
+            ${{ env.APK_FILE }}
+            ${{ env.SHA_FILE }}
+
+  deploy-pages:
+    name: Publicar versão Web no GitHub Pages
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Clonar repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validar sintaxe JavaScript do index.html
+        run: npm run lint
+
+      - name: Preparar diretório estático do GitHub Pages
+        run: |
+          mkdir -p _site
+          cp index.html _site/index.html
+          touch _site/.nojekyll
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Enviar artefato do Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

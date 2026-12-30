@@ -1,0 +1,11 @@
+{
+  "name": "anotacoes-pwa",
+  "private": true,
+  "version": "2.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "sh -c 'exec python3 -m http.server 3000 --bind 0.0.0.0' --",
+    "build": "echo 'Static zero-build single-file PWA: ready to serve directly'",
+    "lint": "node -e \"const fs=require('fs'),html=fs.readFileSync('index.html','utf8'),m=html.match(/<script>([\\s\\S]*?)<\\/script>/);if(!m)process.exit(1);new(require('vm').Script)(m[1]);\""
+  }
+}
