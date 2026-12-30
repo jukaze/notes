@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.2 - 2026-12-30 - 13:05: 1 mudança
+- Suporte aprimorado para keystore em base64 via GitHub Secrets no workflow de compilação do APK
+  - Decodificação segura com remoção de quebras de linha e suporte a nomes alternativos de secrets
+- Correções de bugs: 0 erros corrigidos
+
 ## 2.1.1 - 2026-12-30 - 04:57: 1 mudança
 - Tratamento de variáveis de assinatura vazias no `Makefile` e no workflow do GitHub Actions
 - Correções de bugs: 1 erro corrigido

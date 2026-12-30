@@ -109,6 +109,10 @@ public class Anotacoes extends Activity {
 
     private static final String CHANGELOG_MD =
         "# Changelog\n\n" +
+        "## 2.1.2 - 2026-12-30 - 13:05: 1 mudança\n" +
+        "- Suporte aprimorado para keystore em base64 via GitHub Secrets no workflow de compilação do APK\n" +
+        "  - Decodificação segura com remoção de quebras de linha e suporte a nomes alternativos de secrets\n" +
+        "- Correções de bugs: 0 erros corrigidos\n\n" +
         "## 2.1.1 - 2026-12-30 - 04:57: 1 mudança\n" +
         "- Tratamento de variáveis de assinatura vazias no `Makefile` e no workflow do GitHub Actions\n" +
         "- Correções de bugs: 1 erro corrigido\n" +
@@ -3306,7 +3310,7 @@ public class Anotacoes extends Activity {
         // 4. Sobre
         LinearLayout aboutCard = makeSettingsCard("Sobre o Anotações");
         TextView verTv = new TextView(this);
-        verTv.setText("Versão 2.1.1");
+        verTv.setText("Versão 2.1.2");
         verTv.setTextColor(pal.textPrimary);
         verTv.setTextSize(14f);
         verTv.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
@@ -3402,7 +3406,7 @@ public class Anotacoes extends Activity {
         ht.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
         heroTitles.addView(ht);
         TextView hb = new TextView(this);
-        hb.setText("Monokai Pro Markdown · v2.1.1");
+        hb.setText("Monokai Pro Markdown · v2.1.2");
         hb.setTextColor(pal.mkPurple);
         hb.setTextSize(11.5f);
         hb.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
@@ -3470,7 +3474,7 @@ public class Anotacoes extends Activity {
     private View buildChangelogPage() {
         LinearLayout wrap = new LinearLayout(this);
         wrap.setOrientation(LinearLayout.VERTICAL);
-        wrap.addView(buildPageTopbar("Changelog · v2.1.1", makeBtn("Voltar ao Editor", false, false, true, v -> navigateToPage("editor", true))));
+        wrap.addView(buildPageTopbar("Changelog · v2.1.2", makeBtn("Voltar ao Editor", false, false, true, v -> navigateToPage("editor", true))));
 
         ScrollView sv = new ScrollView(this);
         LinearLayout body = new LinearLayout(this);

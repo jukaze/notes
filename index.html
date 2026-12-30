@@ -1041,7 +1041,7 @@
               <h3>Sobre o Anotações</h3>
               <div class="settings-row">
                 <div class="settings-row-info">
-                  <span class="settings-row-title">Versão 2.1.1</span>
+                  <span class="settings-row-title">Versão 2.1.2</span>
                   <span class="settings-row-desc">Consulte o histórico completo de atualizações ou reveja a tela de boas-vindas.</span>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1079,7 +1079,7 @@
                 </svg>
                 <div>
                   <h2>Bem-vindo ao Anotações</h2>
-                  <span class="empty-state-badge" style="margin:4px 0 0;">Monokai Pro Markdown · v2.1.1</span>
+                  <span class="empty-state-badge" style="margin:4px 0 0;">Monokai Pro Markdown · v2.1.2</span>
                 </div>
               </div>
               <p>Organize ideias, estudos e códigos em Markdown com pastas e subpastas coloridas, busca por #tags, lixeira segura e tema Monokai Pro claro e escuro.</p>
@@ -1119,7 +1119,7 @@
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
             </button>
             <h2 class="page-topbar-title">Changelog</h2>
-            <span class="folder-count">v2.1.1</span>
+            <span class="folder-count">v2.1.2</span>
           </div>
           <button class="btn btn-ghost btn-sm" data-goto-editor="1" type="button">Voltar ao Editor</button>
         </header>
@@ -1187,6 +1187,11 @@
     const STORES = { FOLDERS: 'folders', NOTES: 'notes', TRASH: 'trash', META: 'meta' };
 
     const CHANGELOG_MD = `# Changelog
+
+## 2.1.2 - 2026-12-30 - 13:05: 1 mudança
+- Suporte aprimorado para keystore em base64 via GitHub Secrets no workflow de compilação do APK
+  - Decodificação segura com remoção de quebras de linha e suporte a nomes alternativos de secrets
+- Correções de bugs: 0 erros corrigidos
 
 ## 2.1.1 - 2026-12-30 - 04:57: 1 mudança
 - Tratamento de variáveis de assinatura vazias no \`Makefile\` e no workflow do GitHub Actions

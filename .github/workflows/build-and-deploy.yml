@@ -55,20 +55,29 @@ jobs:
           echo "name=${VERSION_NAME}" >> "${GITHUB_OUTPUT}"
           echo "tag=${TAG_NAME}" >> "${GITHUB_OUTPUT}"
 
-      - name: Configurar keystore opcional (Secrets)
+      - name: Configurar keystore dos Secrets
         id: signing
         env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 || secrets.KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.KEY_PASSWORD }}
         run: |
           mkdir -p .build
-          if [ -n "${KEYSTORE_B64}" ] && [ -n "${STORE_PASS}" ] && [ -n "${KEY_ALIAS}" ]; then
-            printf '%s' "${KEYSTORE_B64}" | base64 --decode > .build/release.keystore
+          if [ -n "${KEYSTORE_B64}" ]; then
+            echo "Decodificando keystore base64 dos Secrets..."
+            echo "${KEYSTORE_B64}" | tr -d '\r\n ' | base64 -d > .build/release.keystore
+            if [ ! -s .build/release.keystore ]; then
+              echo "::error::Falha ao decodificar a keystore base64 (o arquivo decodificado está vazio)."
+              exit 1
+            fi
+            if [ -z "${STORE_PASS}" ] || [ -z "${KEY_ALIAS}" ]; then
+              echo "::error::Secrets incompletos: defina ANDROID_KEYSTORE_PASSWORD e ANDROID_KEY_ALIAS (ou KEYSTORE_PASSWORD e KEY_ALIAS) para assinar com a keystore."
+              exit 1
+            fi
             echo "custom=true" >> "${GITHUB_OUTPUT}"
             echo "KEYSTORE_PATH=.build/release.keystore" >> "${GITHUB_ENV}"
-            echo "Usando keystore de release configurada nos Secrets."
+            echo "Keystore configurada com sucesso a partir dos Secrets."
           else
             echo "custom=false" >> "${GITHUB_OUTPUT}"
             echo "KEYSTORE_PATH=.build/debug.keystore" >> "${GITHUB_ENV}"
@@ -78,13 +87,13 @@ jobs:
       - name: Compilar APK Release (keystore dos Secrets)
         if: steps.signing.outputs.custom == 'true'
         env:
-          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.KEY_PASSWORD }}
         run: |
           EFFECTIVE_KEY_PASS="${KEY_PASS:-$STORE_PASS}"
           if [ "${#STORE_PASS}" -lt 6 ] || [ "${#EFFECTIVE_KEY_PASS}" -lt 6 ]; then
-            echo "::error::As senhas da keystore (ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_PASSWORD) devem ter pelo menos 6 caracteres."
+            echo "::error::As senhas da keystore devem ter pelo menos 6 caracteres."
             exit 1
           fi
           make release \
