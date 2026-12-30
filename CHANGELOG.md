@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.1 - 2026-12-30 - 04:57: 1 mudança
+- Tratamento de variáveis de assinatura vazias no `Makefile` e no workflow do GitHub Actions
+- Correções de bugs: 1 erro corrigido
+  - Correção do erro `Key password must be at least 6 characters` no `keytool` quando os Secrets de assinatura não estão configurados
+
 ## 2.1.0 - 2026-12-30 - 04:55: 3 mudanças
 - Criação do `README.md` com documentação das funcionalidades, compilação local no Debian 12+ e configuração de CI/CD
 - Adição do workflow do GitHub Actions (`.github/workflows/build-and-deploy.yml`)

@@ -75,22 +75,29 @@ jobs:
             echo "Secrets de assinatura não definidos; usando keystore debug gerada pelo Makefile."
           fi
 
-      - name: Compilar APK Release (Makefile nativo)
+      - name: Compilar APK Release (keystore dos Secrets)
+        if: steps.signing.outputs.custom == 'true'
         env:
           STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ "${{ steps.signing.outputs.custom }}" = "true" ]; then
-            EFFECTIVE_KEY_PASS="${KEY_PASS:-$STORE_PASS}"
-            make release \
-              KEYSTORE="${PWD}/${KEYSTORE_PATH}" \
-              KEY_ALIAS="${KEY_ALIAS}" \
-              STORE_PASS="${STORE_PASS}" \
-              KEY_PASS="${EFFECTIVE_KEY_PASS}"
-          else
-            make release
+          EFFECTIVE_KEY_PASS="${KEY_PASS:-$STORE_PASS}"
+          if [ "${#STORE_PASS}" -lt 6 ] || [ "${#EFFECTIVE_KEY_PASS}" -lt 6 ]; then
+            echo "::error::As senhas da keystore (ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_PASSWORD) devem ter pelo menos 6 caracteres."
+            exit 1
           fi
+          make release \
+            KEYSTORE="${PWD}/${KEYSTORE_PATH}" \
+            KEY_ALIAS="${KEY_ALIAS}" \
+            STORE_PASS="${STORE_PASS}" \
+            KEY_PASS="${EFFECTIVE_KEY_PASS}"
+
+      - name: Compilar APK Release (keystore padrão)
+        if: steps.signing.outputs.custom != 'true'
+        run: |
+          unset KEYSTORE KEY_ALIAS STORE_PASS KEY_PASS
+          make release
 
       - name: Preparar arquivos da Release
         run: |

@@ -109,6 +109,10 @@ public class Anotacoes extends Activity {
 
     private static final String CHANGELOG_MD =
         "# Changelog\n\n" +
+        "## 2.1.1 - 2026-12-30 - 04:57: 1 mudança\n" +
+        "- Tratamento de variáveis de assinatura vazias no `Makefile` e no workflow do GitHub Actions\n" +
+        "- Correções de bugs: 1 erro corrigido\n" +
+        "  - Correção do erro `Key password must be at least 6 characters` no `keytool` quando os Secrets de assinatura não estão configurados\n\n" +
         "## 2.1.0 - 2026-12-30 - 04:55: 3 mudanças\n" +
         "- Criação do `README.md` com documentação das funcionalidades, compilação local no Debian 12+ e configuração de CI/CD\n" +
         "- Adição do workflow do GitHub Actions (`.github/workflows/build-and-deploy.yml`)\n" +
@@ -3302,7 +3306,7 @@ public class Anotacoes extends Activity {
         // 4. Sobre
         LinearLayout aboutCard = makeSettingsCard("Sobre o Anotações");
         TextView verTv = new TextView(this);
-        verTv.setText("Versão 2.1.0");
+        verTv.setText("Versão 2.1.1");
         verTv.setTextColor(pal.textPrimary);
         verTv.setTextSize(14f);
         verTv.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
@@ -3398,7 +3402,7 @@ public class Anotacoes extends Activity {
         ht.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
         heroTitles.addView(ht);
         TextView hb = new TextView(this);
-        hb.setText("Monokai Pro Markdown · v2.1.0");
+        hb.setText("Monokai Pro Markdown · v2.1.1");
         hb.setTextColor(pal.mkPurple);
         hb.setTextSize(11.5f);
         hb.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
@@ -3466,7 +3470,7 @@ public class Anotacoes extends Activity {
     private View buildChangelogPage() {
         LinearLayout wrap = new LinearLayout(this);
         wrap.setOrientation(LinearLayout.VERTICAL);
-        wrap.addView(buildPageTopbar("Changelog · v2.1.0", makeBtn("Voltar ao Editor", false, false, true, v -> navigateToPage("editor", true))));
+        wrap.addView(buildPageTopbar("Changelog · v2.1.1", makeBtn("Voltar ao Editor", false, false, true, v -> navigateToPage("editor", true))));
 
         ScrollView sv = new ScrollView(this);
         LinearLayout body = new LinearLayout(this);

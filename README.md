@@ -5,7 +5,7 @@ Aplicativo de anotações em **Markdown** no tema **Monokai Pro** (automático, 
 - **Android nativo em Java puro (`android.*`)** — sem Gradle, sem Kotlin, sem WebView e sem bibliotecas externas.
 - **Web em arquivo único (`index.html`)** — HTML, CSS e JavaScript puros, pronto para hospedar no GitHub Pages.
 
-Versão atual: **`2.1.0`** (consulte o [`CHANGELOG.md`](./CHANGELOG.md) para o histórico completo).
+Versão atual: **`2.1.1`** (consulte o [`CHANGELOG.md`](./CHANGELOG.md) para o histórico completo).
 
 ---
 

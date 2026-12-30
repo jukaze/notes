@@ -23,8 +23,8 @@ ADB               := $(ANDROID_HOME)/platform-tools/adb
 COMPILE_SDK       := 35
 MIN_SDK           := 31
 TARGET_SDK        := 35
-VERSION_CODE      := 6
-VERSION_NAME      := 2.1.0
+VERSION_CODE      := 7
+VERSION_NAME      := 2.1.1
 BUILD_TOOLS       := 35.0.0
 
 BUILD_TOOLS_DIR   := $(ANDROID_HOME)/build-tools/$(BUILD_TOOLS)
@@ -37,9 +37,21 @@ ANDROID_JAR       := $(ANDROID_HOME)/platforms/android-$(COMPILE_SDK)/android.ja
 MAX_HEAP          := 384m
 
 KEYSTORE          ?= $(BUILD_DIR)/debug.keystore
+ifeq ($(strip $(KEYSTORE)),)
+override KEYSTORE := $(BUILD_DIR)/debug.keystore
+endif
 KEY_ALIAS         ?= androiddebugkey
-STORE_PASS        ?= $(KEY_PASS)
+ifeq ($(strip $(KEY_ALIAS)),)
+override KEY_ALIAS := androiddebugkey
+endif
 KEY_PASS          ?= android
+ifeq ($(strip $(KEY_PASS)),)
+override KEY_PASS := android
+endif
+STORE_PASS        ?= $(KEY_PASS)
+ifeq ($(strip $(STORE_PASS)),)
+override STORE_PASS := $(KEY_PASS)
+endif
 
 DEBUG_APK         := $(OUT_DIR)/app-debug.apk
 RELEASE_APK       := $(OUT_DIR)/app-release.apk
@@ -98,7 +110,7 @@ keystore: init-dirs install-jdk ## Gera .build/debug.keystore localmente
 		JAVA_HOME="$(JAVA_HOME_AUTO)"; \
 		HOME="$(FAKE_HOME)" TMPDIR="$(TMP_BASE)" "$$JAVA_HOME/bin/keytool" \
 			-J-Xmx$(MAX_HEAP) -J-Duser.home="$(FAKE_HOME)" \
-			-genkeypair -keystore "$(KEYSTORE)" -storepass "$(KEY_PASS)" -keypass "$(KEY_PASS)" \
+			-genkeypair -keystore "$(KEYSTORE)" -storepass "$(STORE_PASS)" -keypass "$(KEY_PASS)" \
 			-alias "$(KEY_ALIAS)" -keyalg RSA -keysize 2048 -validity 10000 \
 			-dname "CN=Anotacoes Debug,O=Anotacoes,C=BR"; \
 	fi
