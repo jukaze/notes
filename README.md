@@ -1,18 +1,19 @@
 # Anotações
 
-Aplicativo de anotações em **Markdown** no tema **Monokai Pro** (automático, claro e escuro), entregue em duas versões idênticas e sincronizadas:
+Aplicativo de anotações em **Markdown** com 9 temas personalizáveis (padrão **Monokai Pro** e suporte aos modos automático, claro e escuro conforme disponibilidade de cada tema), entregue em duas versões idênticas e sincronizadas:
 
 - **Android nativo em Java puro (`android.*`)** — sem Gradle, sem Kotlin, sem WebView e sem bibliotecas externas.
 - **Web em arquivo único (`index.html`)** — HTML, CSS e JavaScript puros, pronto para hospedar no GitHub Pages.
 
-Versão atual: **`2.1.2`** (consulte o [`CHANGELOG.md`](./CHANGELOG.md) para o histórico completo).
+Versão atual: **`2.2.0`** (consulte o [`CHANGELOG.md`](./CHANGELOG.md) para o histórico completo).
 
 ---
 
 ## Funcionalidades
 
 - **Editor Markdown com 4 modos**: `Inline` (edição linha a linha ao vivo), `Dividido`, `Visualizar` e `Fonte`, com barra rápida de formatação.
-- **Syntax highlighting nativo**: destaque no tema Monokai Pro para `HTML`, `CSS`, `JavaScript` e `C`, com botão de copiar código.
+- **9 paletas de cores nas Configurações**: `Monokai Pro (Padrão)`, `Nord Theme`, `Tokyo Night`, `Modus`, `Everforest`, `Gruvbox`, `Srcery`, `Gotham` e `Sakura`, com desativação automática dos modos Claro/Escuro/Automático indisponíveis em cada tema.
+- **Syntax highlighting nativo**: destaque colorido conforme o tema ativo para `HTML`, `CSS`, `JavaScript` e `C`, com botão de copiar código.
 - **Pastas, subpastas e fixação**: hierarquia colorida, notas fixadas (`★`) e reordenação por **drag-and-drop** (mouse e toque) para mover entre pastas, promover à raiz ou enviar à lixeira.
 - **Tags e busca instantânea**: adicione `#tags` abaixo do título e filtre toda a barra lateral por texto ou tag.
 - **Interface responsiva**: menu hambúrguer em telas pequenas que vira barra lateral fixa em tablets e desktops (`≥ 768px` / `768dp`), com o botão **Configurações** sempre na última posição.

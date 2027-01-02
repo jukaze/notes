@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.0 - 2027-01-02 - 06:25: 2 mudanças
+- Adição do seletor de temas na página de Configurações nas versões web e Android com 9 paletas:
+  - `Monokai Pro (Padrão)`, `Tokyo Night`, `Modus`, `Everforest` e `Gruvbox` com modos claro e escuro
+  - `Nord Theme`, `Srcery` e `Gotham` (somente modo escuro) e `Sakura` (somente modo claro)
+- Bloqueio automático dos botões de modo Claro, Escuro e Automático nas Configurações conforme a disponibilidade do tema selecionado
+- Correções de bugs: 0 erros corrigidos
+
 ## 2.1.2 - 2026-12-30 - 13:05: 1 mudança
 - Suporte aprimorado para keystore em base64 via GitHub Secrets no workflow de compilação do APK
   - Decodificação segura com remoção de quebras de linha e suporte a nomes alternativos de secrets

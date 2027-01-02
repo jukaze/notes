@@ -44,8 +44,19 @@
       --btn-primary-bg: #FFD866;
       --btn-primary-hover: #ffe085;
       --btn-primary-fg: #19181A;
+      --btn-danger-fg: #FFFFFF;
+      --check-fg: #19181A;
       --mark-bg: rgba(255, 216, 102, 0.22);
       --quote-bg: rgba(252, 152, 103, 0.08);
+      --tag-bg: rgba(171, 157, 242, 0.14);
+      --tag-border: rgba(171, 157, 242, 0.28);
+      --cyan-soft: rgba(120, 220, 232, 0.10);
+      --cyan-soft-strong: rgba(120, 220, 232, 0.22);
+      --green-soft: rgba(169, 220, 118, 0.16);
+      --pink-soft: rgba(255, 97, 136, 0.15);
+      --pink-border: rgba(255, 97, 136, 0.35);
+      --orange-soft: rgba(252, 152, 103, 0.14);
+      --orange-border: rgba(252, 152, 103, 0.45);
       --scroll-thumb: rgba(252, 252, 250, 0.14);
       --scroll-thumb-hover: rgba(252, 252, 250, 0.24);
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -85,8 +96,19 @@
       --btn-primary-bg: #F4C443;
       --btn-primary-hover: #FFD866;
       --btn-primary-fg: #19181A;
+      --btn-danger-fg: #FFFFFF;
+      --check-fg: #FFFFFF;
       --mark-bg: rgba(255, 216, 102, 0.42);
       --quote-bg: rgba(209, 96, 36, 0.08);
+      --tag-bg: rgba(115, 91, 201, 0.14);
+      --tag-border: rgba(115, 91, 201, 0.28);
+      --cyan-soft: rgba(13, 131, 150, 0.10);
+      --cyan-soft-strong: rgba(13, 131, 150, 0.22);
+      --green-soft: rgba(73, 135, 39, 0.16);
+      --pink-soft: rgba(217, 54, 96, 0.15);
+      --pink-border: rgba(217, 54, 96, 0.35);
+      --orange-soft: rgba(209, 96, 36, 0.14);
+      --orange-border: rgba(209, 96, 36, 0.45);
       --scroll-thumb: rgba(45, 42, 46, 0.16);
       --scroll-thumb-hover: rgba(45, 42, 46, 0.28);
     }
@@ -199,7 +221,7 @@
     .btn-primary:hover { background: var(--btn-primary-hover); }
     .btn-ghost { background: transparent; color: var(--text-secondary); border-color: var(--border-subtle); }
     .btn-ghost:hover { background: var(--bg-hover); color: var(--text-primary); }
-    .btn-danger { background: var(--mk-pink); color: #FFFFFF; }
+    .btn-danger { background: var(--mk-pink); color: var(--btn-danger-fg); }
     .btn-danger:hover { filter: brightness(1.08); }
     .btn-danger:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
 
@@ -212,7 +234,7 @@
     }
     .icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
     .icon-btn.is-active { color: var(--mk-yellow); background: var(--bg-selected-note); }
-    .icon-btn-danger:hover { color: var(--mk-pink); background: rgba(255, 97, 136, 0.14); }
+    .icon-btn-danger:hover { color: var(--mk-pink); background: var(--pink-soft); }
 
     .sidebar-header {
       display: flex; align-items: center; justify-content: space-between;
@@ -255,11 +277,11 @@
     .root-dropzone {
       margin: 0 14px 8px; padding: 8px 10px;
       border: 1.5px dashed var(--mk-cyan); border-radius: var(--radius-sm);
-      background: rgba(120, 220, 232, 0.08); color: var(--mk-cyan);
+      background: var(--cyan-soft); color: var(--mk-cyan);
       font-size: 0.78rem; font-weight: 600; text-align: center;
       transition: background 0.15s ease, transform 0.15s ease;
     }
-    .root-dropzone.is-drop-active { background: rgba(120, 220, 232, 0.22); transform: scale(1.01); }
+    .root-dropzone.is-drop-active { background: var(--cyan-soft-strong); transform: scale(1.01); }
 
     .folder-tree { flex: 1; overflow-y: auto; padding: 2px 10px 12px; }
     .folder-group { margin-bottom: 4px; }
@@ -341,8 +363,8 @@
     .note-item-tag {
       font-size: 0.66rem; font-family: var(--font-mono); line-height: 1.35;
       padding: 1px 6px; border-radius: 99px;
-      background: rgba(171, 157, 242, 0.12); color: var(--mk-purple);
-      border: 1px solid rgba(171, 157, 242, 0.24);
+      background: var(--tag-bg); color: var(--mk-purple);
+      border: 1px solid var(--tag-border);
       max-width: 112px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .note-item-tag.is-more {
@@ -363,19 +385,19 @@
     }
     .tag-filter-chip:hover { background: var(--bg-hover); color: var(--text-primary); }
     .tag-filter-chip.is-active {
-      background: rgba(171, 157, 242, 0.16); border-color: var(--mk-purple); color: var(--mk-purple);
+      background: var(--tag-bg); border-color: var(--mk-purple); color: var(--mk-purple);
     }
     .tag-filter-clear {
       flex-shrink: 0; border: 1px solid transparent; border-radius: var(--radius-sm);
       background: transparent; color: var(--text-muted);
       font-family: var(--font-mono); font-size: 0.7rem; padding: 3px 6px; cursor: pointer;
     }
-    .tag-filter-clear:hover { color: var(--mk-pink); background: rgba(255, 97, 136, 0.12); }
+    .tag-filter-clear:hover { color: var(--mk-pink); background: var(--pink-soft); }
 
     .is-dragging { opacity: 0.42; }
     .drop-before { box-shadow: inset 0 2.5px 0 var(--mk-cyan); }
     .drop-after { box-shadow: inset 0 -2.5px 0 var(--mk-cyan); }
-    .drop-inside { background: rgba(169, 220, 118, 0.16) !important; border-color: var(--mk-green) !important; }
+    .drop-inside { background: var(--green-soft) !important; border-color: var(--mk-green) !important; }
     .drag-ghost {
       position: fixed; z-index: 9999; pointer-events: none; padding: 7px 12px;
       border-radius: var(--radius-sm); background: var(--bg-elevated);
@@ -400,10 +422,10 @@
       background: var(--bg-selected-note); border-color: var(--border-selected-note); color: var(--mk-yellow);
     }
     .nav-item-btn.is-drop-active {
-      background: rgba(255, 97, 136, 0.15); border-color: var(--mk-pink); color: var(--mk-pink);
+      background: var(--pink-soft); border-color: var(--mk-pink); color: var(--mk-pink);
     }
     .nav-item-left { display: inline-flex; align-items: center; gap: 8px; }
-    .nav-item-btn.has-items .folder-count { color: var(--mk-pink); border-color: rgba(255, 97, 136, 0.35); }
+    .nav-item-btn.has-items .folder-count { color: var(--mk-pink); border-color: var(--pink-border); }
     .sidebar-footer {
       padding: 6px 10px; border-top: 1px solid var(--border-subtle); background: var(--bg-sidebar);
     }
@@ -457,7 +479,7 @@
     .md-task-box:hover { border-color: var(--mk-green); }
     .md-task-box:active { transform: scale(0.92); }
     .md-task-box.is-checked {
-      background: var(--mk-green); border-color: var(--mk-green); color: #19181A;
+      background: var(--mk-green); border-color: var(--mk-green); color: var(--check-fg);
     }
     .md-task-done { color: var(--text-muted); text-decoration: line-through; }
 
@@ -470,7 +492,7 @@
     }
     .empty-state-badge {
       display: inline-block; font-family: var(--font-mono); font-size: 0.74rem;
-      color: var(--mk-purple); background: rgba(171, 157, 242, 0.14);
+      color: var(--mk-purple); background: var(--tag-bg);
       padding: 4px 10px; border-radius: 99px; margin-bottom: 12px;
     }
     .empty-state-card h2 { margin: 0 0 8px; font-size: 1.2rem; }
@@ -517,11 +539,11 @@
       display: inline-flex; align-items: center; gap: 3px; height: 24px;
       padding: 0 5px 0 8px; border-radius: var(--radius-sm);
       font-size: 0.73rem; font-family: var(--font-mono);
-      background: rgba(171, 157, 242, 0.14); color: var(--mk-purple);
-      border: 1px solid rgba(171, 157, 242, 0.28);
+      background: var(--tag-bg); color: var(--mk-purple);
+      border: 1px solid var(--tag-border);
       transition: background 0.12s ease, border-color 0.12s ease;
     }
-    .tag-chip:hover { background: rgba(171, 157, 242, 0.22); }
+    .tag-chip:hover { filter: brightness(1.06); }
     .tag-chip-label { border: none; background: transparent; color: inherit; font: inherit; padding: 0; cursor: pointer; }
     .tag-chip-remove {
       display: inline-flex; align-items: center; justify-content: center;
@@ -529,7 +551,7 @@
       background: transparent; color: inherit; opacity: 0.72;
       font-size: 0.86rem; line-height: 1; padding: 0; cursor: pointer;
     }
-    .tag-chip-remove:hover { opacity: 1; color: var(--mk-pink); background: rgba(255, 97, 136, 0.16); }
+    .tag-chip-remove:hover { opacity: 1; color: var(--mk-pink); background: var(--pink-soft); }
     .note-tag-input-wrap {
       display: inline-flex; align-items: center; gap: 4px; height: 24px;
       padding: 0 2px 0 7px; border-radius: var(--radius-sm);
@@ -679,6 +701,23 @@
     .settings-row-info { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 180px; }
     .settings-row-title { font-size: 0.92rem; font-weight: 600; color: var(--text-primary); }
     .settings-row-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; }
+    .settings-stack { display: flex; flex-direction: column; gap: 14px; }
+    .settings-divider { height: 1px; background: var(--border-subtle); }
+    .mode-choice-group {
+      display: inline-flex; flex-wrap: wrap; gap: 4px;
+      background: var(--bg-input); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); padding: 3px;
+    }
+    .mode-choice-btn {
+      border: 1px solid transparent; background: transparent; color: var(--text-secondary);
+      font-size: 0.8rem; font-weight: 600; padding: 6px 12px; border-radius: 4px;
+      cursor: pointer; white-space: nowrap;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease, transform 0.1s ease;
+    }
+    .mode-choice-btn:hover:not(:disabled) { background: var(--bg-hover); color: var(--text-primary); }
+    .mode-choice-btn:active:not(:disabled) { transform: scale(0.96); }
+    .mode-choice-btn.is-active { background: var(--btn-primary-bg); color: var(--btn-primary-fg); }
+    .mode-choice-btn:disabled { opacity: 0.34; cursor: not-allowed; color: var(--text-muted); }
     .data-actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .data-divider { height: 1px; background: var(--border-subtle); margin: 14px 0; }
     .file-dropzone {
@@ -757,8 +796,8 @@
 
     .confirm-warning {
       display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; margin-bottom: 12px;
-      border-radius: var(--radius-sm); background: rgba(252, 152, 103, 0.14);
-      border: 1px solid rgba(252, 152, 103, 0.45); color: var(--mk-orange);
+      border-radius: var(--radius-sm); background: var(--orange-soft);
+      border: 1px solid var(--orange-border); color: var(--mk-orange);
       font-size: 0.84rem; font-weight: 600; line-height: 1.45;
     }
     .field-label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); margin: 12px 0 6px; }
@@ -870,7 +909,7 @@
       <section id="pageEditor" class="app-page">
         <div id="emptyState" class="empty-state hidden">
           <div class="empty-state-card">
-            <div class="empty-state-badge">Monokai Pro Markdown</div>
+            <div class="empty-state-badge">Anotações Markdown</div>
             <h2>Nenhuma anotação selecionada</h2>
             <p>Escolha uma anotação no menu lateral ou crie uma nova nota para começar.</p>
             <div class="empty-state-actions">
@@ -1001,12 +1040,26 @@
           <div class="page-container">
             <div class="card-panel">
               <h3>Aparência</h3>
-              <div class="settings-row">
-                <div class="settings-row-info">
-                  <span class="settings-row-title">Tema (Monokai Pro)</span>
-                  <span id="themeStatusText" class="settings-row-desc">Seguindo o sistema</span>
+              <div class="settings-stack">
+                <div class="settings-row">
+                  <div class="settings-row-info">
+                    <span class="settings-row-title">Tema do aplicativo</span>
+                    <span class="settings-row-desc">Escolha a paleta de cores da interface e do editor Markdown</span>
+                  </div>
+                  <div id="colorSchemeSelectMount" style="min-width:210px;"></div>
                 </div>
-                <div id="themeSelectMount"></div>
+                <div class="settings-divider"></div>
+                <div class="settings-row">
+                  <div class="settings-row-info">
+                    <span class="settings-row-title">Modo claro / escuro</span>
+                    <span id="themeStatusText" class="settings-row-desc">Seguindo o sistema</span>
+                  </div>
+                  <div id="themeModeGroup" class="mode-choice-group" role="group" aria-label="Modo claro ou escuro">
+                    <button type="button" class="mode-choice-btn" data-theme-mode="auto">Automático</button>
+                    <button type="button" class="mode-choice-btn" data-theme-mode="light">Claro</button>
+                    <button type="button" class="mode-choice-btn" data-theme-mode="dark">Escuro</button>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -1041,7 +1094,7 @@
               <h3>Sobre o Anotações</h3>
               <div class="settings-row">
                 <div class="settings-row-info">
-                  <span class="settings-row-title">Versão 2.1.2</span>
+                  <span class="settings-row-title">Versão 2.2.0</span>
                   <span class="settings-row-desc">Consulte o histórico completo de atualizações ou reveja a tela de boas-vindas.</span>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1079,10 +1132,10 @@
                 </svg>
                 <div>
                   <h2>Bem-vindo ao Anotações</h2>
-                  <span class="empty-state-badge" style="margin:4px 0 0;">Monokai Pro Markdown · v2.1.2</span>
+                  <span class="empty-state-badge" style="margin:4px 0 0;">Anotações Markdown · v2.2.0</span>
                 </div>
               </div>
-              <p>Organize ideias, estudos e códigos em Markdown com pastas e subpastas coloridas, busca por #tags, lixeira segura e tema Monokai Pro claro e escuro.</p>
+              <p>Organize ideias, estudos e códigos em Markdown com pastas e subpastas coloridas, busca por #tags, lixeira segura e 9 temas personalizáveis (Monokai Pro, Nord, Tokyo Night, Modus, Everforest, Gruvbox, Srcery, Gotham e Sakura).</p>
               <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
                 <button id="welcomeStartBtn" class="btn btn-primary" type="button">Começar a escrever</button>
                 <button id="welcomeChangelogBtn" class="btn btn-ghost" type="button">Ver novidades (Changelog)</button>
@@ -1119,7 +1172,7 @@
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
             </button>
             <h2 class="page-topbar-title">Changelog</h2>
-            <span class="folder-count">v2.1.2</span>
+            <span class="folder-count">v2.2.0</span>
           </div>
           <button class="btn btn-ghost btn-sm" data-goto-editor="1" type="button">Voltar ao Editor</button>
         </header>
@@ -1141,7 +1194,7 @@
         <input id="folderNameInput" class="text-input" type="text" placeholder="Ex: Trabalho, Estudos, Ideias..." maxlength="60" />
         <label class="field-label">Localização (Pasta pai)</label>
         <div id="folderParentSelectMount"></div>
-        <span class="field-label">Cor da pasta (Monokai Pro)</span>
+        <span class="field-label">Cor da pasta</span>
         <div id="folderColorPicker" class="color-picker">
           <button type="button" class="color-swatch" data-color="#FFD866" style="--swatch:#FFD866" aria-label="Amarelo"></button>
           <button type="button" class="color-swatch" data-color="#FF6188" style="--swatch:#FF6188" aria-label="Rosa"></button>
@@ -1187,6 +1240,13 @@
     const STORES = { FOLDERS: 'folders', NOTES: 'notes', TRASH: 'trash', META: 'meta' };
 
     const CHANGELOG_MD = `# Changelog
+
+## 2.2.0 - 2027-01-02 - 06:25: 2 mudanças
+- Adição do seletor de temas na página de Configurações nas versões web e Android com 9 paletas:
+  - \`Monokai Pro (Padrão)\`, \`Tokyo Night\`, \`Modus\`, \`Everforest\` e \`Gruvbox\` com modos claro e escuro
+  - \`Nord Theme\`, \`Srcery\` e \`Gotham\` (somente modo escuro) e \`Sakura\` (somente modo claro)
+- Bloqueio automático dos botões de modo Claro, Escuro e Automático nas Configurações conforme a disponibilidade do tema selecionado
+- Correções de bugs: 0 erros corrigidos
 
 ## 2.1.2 - 2026-12-30 - 13:05: 1 mudança
 - Suporte aprimorado para keystore em base64 via GitHub Secrets no workflow de compilação do APK
@@ -1298,7 +1358,8 @@
       emptyTrashBtn: $('emptyTrashBtn'),
       trashList: $('trashList'),
 
-      themeSelectMount: $('themeSelectMount'),
+      colorSchemeSelectMount: $('colorSchemeSelectMount'),
+      themeModeGroup: $('themeModeGroup'),
       themeStatusText: $('themeStatusText'),
       exportJsonBtn: $('exportJsonBtn'),
       copyJsonBtn: $('copyJsonBtn'),
@@ -1341,6 +1402,7 @@
       activeNoteId: null,
       viewMode: 'inline',
       theme: 'auto',
+      colorScheme: 'monokai',
       searchQuery: '',
       activeTagFilter: '',
       currentPage: 'editor',
@@ -1523,6 +1585,7 @@
         ms.put({ key: 'activeNoteId', value: data.activeNoteId ?? null });
         ms.put({ key: 'viewMode', value: data.viewMode });
         ms.put({ key: 'theme', value: data.theme });
+        ms.put({ key: 'colorScheme', value: data.colorScheme || 'monokai' });
         ms.put({ key: 'welcomeSeen', value: Boolean(data.welcomeSeen) });
         ms.put({ key: 'folderOrder', value: data.folders.map((f) => f.id) });
         ms.put({ key: 'noteOrder', value: data.notes.map((n) => n.id) });
@@ -1562,6 +1625,7 @@
         activeNoteId: meta.get('activeNoteId') ?? null,
         viewMode: meta.get('viewMode'),
         theme: meta.get('theme'),
+        colorScheme: meta.get('colorScheme'),
         welcomeSeen: Boolean(meta.get('welcomeSeen'))
       };
     }
@@ -1569,7 +1633,7 @@
       const snap = JSON.parse(JSON.stringify({
         folders: state.folders, notes: state.notes, trash: state.trash,
         activeNoteId: state.activeNoteId, viewMode: state.viewMode,
-        theme: state.theme, welcomeSeen: state.welcomeSeen
+        theme: state.theme, colorScheme: state.colorScheme, welcomeSeen: state.welcomeSeen
       }));
       pendingSnapshot = snap;
       return new Promise((resolve, reject) => {
@@ -1606,7 +1670,7 @@
         tags: ['guia', 'markdown'], createdAt: now, updatedAt: now,
         content: [
           '# Bem-vindo ao Anotações', '',
-          'Este app usa o tema **Monokai Pro** (claro e escuro) e possui **pré-visualização inline ao vivo**.',
+          'Este app possui **9 temas personalizáveis** nas Configurações (Monokai Pro, Nord, Tokyo Night, Modus, Everforest, Gruvbox, Srcery, Gotham e Sakura) e **pré-visualização inline ao vivo**.',
           'Clique em qualquer linha para editá-la em Markdown — as demais permanecem formatadas!', '',
           '## Recursos principais',
           '- [x] Pastas e **subpastas** organizadas com cores',
@@ -1642,13 +1706,14 @@
         tags: ['arquitetura'], createdAt: now - 7200000, updatedAt: now - 7200000,
         content: 'Exemplo de anotação dentro de uma **subpasta** (`Projetos / Documentação`).'
       };
-      return { folders: [f1, f2, f3], notes: [n1, n2, n3], trash: [], activeNoteId: n1.id, viewMode: 'inline', theme: 'auto' };
+      return { folders: [f1, f2, f3], notes: [n1, n2, n3], trash: [], activeNoteId: n1.id, viewMode: 'inline', theme: 'auto', colorScheme: 'monokai' };
     }
 
     function resetToSeedData(keepWelcome = true) {
       const seed = createSeedData();
       state.folders = seed.folders; state.notes = seed.notes; state.trash = seed.trash;
-      state.activeNoteId = seed.activeNoteId; state.viewMode = seed.viewMode; state.theme = seed.theme;
+      state.activeNoteId = seed.activeNoteId; state.viewMode = seed.viewMode;
+      state.theme = seed.theme; state.colorScheme = seed.colorScheme;
       state.searchQuery = ''; state.activeTagFilter = '';
       if (!keepWelcome) state.welcomeSeen = false;
       ui.editingBlockIndex = null;
@@ -1698,42 +1763,287 @@
     }
 
     /* =========================================================
-       TEMA MONOKAI PRO (AUTOMÁTICO / CLARO / ESCURO)
+       TEMAS DO APLICATIVO (9 PALETAS + CLARO / ESCURO)
        ========================================================= */
-    const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    function resolveEffectiveTheme(pref) {
-      if (pref === 'light') return 'light';
-      if (pref === 'dark') return 'dark';
-      return systemDarkQuery.matches ? 'dark' : 'light';
+    const APP_THEMES = {
+      monokai: {
+        id: 'monokai',
+        label: 'Monokai Pro (Padrão)',
+        dark: {
+          bgApp: '#2D2A2E', bgSidebar: '#221F22', bgElevated: '#363337', bgHover: '#403E41', bgActive: '#49464B', bgInput: '#19181A',
+          textPrimary: '#FCFCFA', textStrong: '#FFFFFF', textSecondary: '#C1C0C0', textMuted: '#727072',
+          mkPink: '#FF6188', mkOrange: '#FC9867', mkYellow: '#FFD866', mkGreen: '#A9DC76', mkCyan: '#78DCE8', mkPurple: '#AB9DF2',
+          btnPrimaryBg: '#FFD866', btnPrimaryHover: '#FFE085', btnPrimaryFg: '#19181A',
+          accentSel: '#FFD866', borderSel: '#FFD866'
+        },
+        light: {
+          bgApp: '#FAF8F5', bgSidebar: '#F1EDE6', bgElevated: '#E6E1D8', bgHover: '#DDD7CC', bgActive: '#D1C9BC', bgInput: '#FFFFFF',
+          textPrimary: '#2D2A2E', textStrong: '#19181A', textSecondary: '#555058', textMuted: '#847E87',
+          mkPink: '#D93660', mkOrange: '#D16024', mkYellow: '#A87300', mkGreen: '#498727', mkCyan: '#0D8396', mkPurple: '#735BC9',
+          btnPrimaryBg: '#F4C443', btnPrimaryHover: '#FFD866', btnPrimaryFg: '#19181A',
+          accentSel: '#D99B00', borderSel: '#B8860B'
+        }
+      },
+      nord: {
+        id: 'nord',
+        label: 'Nord Theme',
+        dark: {
+          bgApp: '#2E3440', bgSidebar: '#242933', bgElevated: '#3B4252', bgHover: '#434C5E', bgActive: '#4C566A', bgInput: '#1E232C',
+          textPrimary: '#ECEFF4', textStrong: '#FFFFFF', textSecondary: '#D8DEE9', textMuted: '#7E8BA3',
+          mkPink: '#BF616A', mkOrange: '#D08770', mkYellow: '#EBCB8B', mkGreen: '#A3BE8C', mkCyan: '#88C0D0', mkPurple: '#B48EAD',
+          btnPrimaryBg: '#88C0D0', btnPrimaryHover: '#9CCFD9', btnPrimaryFg: '#1E232C',
+          accentSel: '#88C0D0', borderSel: '#88C0D0'
+        },
+        light: null
+      },
+      'tokyo-night': {
+        id: 'tokyo-night',
+        label: 'Tokyo Night',
+        dark: {
+          bgApp: '#1A1B26', bgSidebar: '#16161E', bgElevated: '#24283B', bgHover: '#292E42', bgActive: '#343B58', bgInput: '#13141C',
+          textPrimary: '#C0CAF5', textStrong: '#E2E8FF', textSecondary: '#A9B1D6', textMuted: '#565F89',
+          mkPink: '#F7768E', mkOrange: '#FF9E64', mkYellow: '#E0AF68', mkGreen: '#9ECE6A', mkCyan: '#7DCFFF', mkPurple: '#BB9AF7',
+          btnPrimaryBg: '#7AA2F7', btnPrimaryHover: '#94B5FF', btnPrimaryFg: '#13141C',
+          accentSel: '#7AA2F7', borderSel: '#7AA2F7'
+        },
+        light: {
+          bgApp: '#E1E2E7', bgSidebar: '#D5D6DB', bgElevated: '#C8CAD3', bgHover: '#BDC0CC', bgActive: '#B1B5C4', bgInput: '#F2F3F7',
+          textPrimary: '#343B58', textStrong: '#1F2335', textSecondary: '#4C506B', textMuted: '#737A99',
+          mkPink: '#F52A65', mkOrange: '#B15C00', mkYellow: '#8C6C3E', mkGreen: '#587539', mkCyan: '#007197', mkPurple: '#7847BD',
+          btnPrimaryBg: '#2E7DE9', btnPrimaryHover: '#458EF0', btnPrimaryFg: '#FFFFFF',
+          accentSel: '#2E7DE9', borderSel: '#2E7DE9'
+        }
+      },
+      modus: {
+        id: 'modus',
+        label: 'Modus',
+        dark: {
+          bgApp: '#000000', bgSidebar: '#121212', bgElevated: '#1E1E1E', bgHover: '#2B2B2B', bgActive: '#373737', bgInput: '#0A0A0A',
+          textPrimary: '#FFFFFF', textStrong: '#FFFFFF', textSecondary: '#C4C4C4', textMuted: '#8E8E8E',
+          mkPink: '#FF5F59', mkOrange: '#FF9560', mkYellow: '#D0BC00', mkGreen: '#44BC44', mkCyan: '#00D3D0', mkPurple: '#B6A0FF',
+          btnPrimaryBg: '#2F94FF', btnPrimaryHover: '#57A9FF', btnPrimaryFg: '#000000',
+          accentSel: '#2F94FF', borderSel: '#2F94FF'
+        },
+        light: {
+          bgApp: '#FFFFFF', bgSidebar: '#F2F2F2', bgElevated: '#E6E6E6', bgHover: '#DBDBDB', bgActive: '#CECECE', bgInput: '#FAFAFA',
+          textPrimary: '#000000', textStrong: '#000000', textSecondary: '#404040', textMuted: '#6E6E6E',
+          mkPink: '#A60000', mkOrange: '#884900', mkYellow: '#6F5500', mkGreen: '#006800', mkCyan: '#005E8B', mkPurple: '#721045',
+          btnPrimaryBg: '#0031A9', btnPrimaryHover: '#0042CC', btnPrimaryFg: '#FFFFFF',
+          accentSel: '#0031A9', borderSel: '#0031A9'
+        }
+      },
+      everforest: {
+        id: 'everforest',
+        label: 'Everforest',
+        dark: {
+          bgApp: '#2D353B', bgSidebar: '#232A2E', bgElevated: '#343F44', bgHover: '#3D484D', bgActive: '#475258', bgInput: '#1E2428',
+          textPrimary: '#D3C6AA', textStrong: '#EDE3CE', textSecondary: '#B5AD99', textMuted: '#7A8478',
+          mkPink: '#E67E80', mkOrange: '#E69875', mkYellow: '#DBBC7F', mkGreen: '#A7C080', mkCyan: '#7FBBB3', mkPurple: '#D699B6',
+          btnPrimaryBg: '#A7C080', btnPrimaryHover: '#B8CE95', btnPrimaryFg: '#232A2E',
+          accentSel: '#A7C080', borderSel: '#A7C080'
+        },
+        light: {
+          bgApp: '#FDF6E3', bgSidebar: '#F4F0D9', bgElevated: '#EFEBD4', bgHover: '#E6E2CC', bgActive: '#DDD9C4', bgInput: '#FFFBEF',
+          textPrimary: '#5C6A72', textStrong: '#3D484D', textSecondary: '#708089', textMuted: '#939F91',
+          mkPink: '#F85552', mkOrange: '#F57D26', mkYellow: '#DFA000', mkGreen: '#8DA101', mkCyan: '#35A77C', mkPurple: '#DF69BA',
+          btnPrimaryBg: '#8DA101', btnPrimaryHover: '#9DB20A', btnPrimaryFg: '#FFFFFF',
+          accentSel: '#8DA101', borderSel: '#8DA101'
+        }
+      },
+      gruvbox: {
+        id: 'gruvbox',
+        label: 'Gruvbox',
+        dark: {
+          bgApp: '#282828', bgSidebar: '#1D2021', bgElevated: '#32302F', bgHover: '#3C3836', bgActive: '#504945', bgInput: '#181A1B',
+          textPrimary: '#EBDBB2', textStrong: '#FBF1C7', textSecondary: '#BDAE93', textMuted: '#928374',
+          mkPink: '#FB4934', mkOrange: '#FE8019', mkYellow: '#FABD2F', mkGreen: '#B8BB26', mkCyan: '#8EC07C', mkPurple: '#D3869B',
+          btnPrimaryBg: '#FABD2F', btnPrimaryHover: '#FCC94E', btnPrimaryFg: '#1D2021',
+          accentSel: '#FABD2F', borderSel: '#FABD2F'
+        },
+        light: {
+          bgApp: '#FBF1C7', bgSidebar: '#F2E5BC', bgElevated: '#EBDBB2', bgHover: '#E0CFA2', bgActive: '#D5C4A1', bgInput: '#FFF9E2',
+          textPrimary: '#3C3836', textStrong: '#282828', textSecondary: '#504945', textMuted: '#7C6F64',
+          mkPink: '#9D0006', mkOrange: '#AF3A03', mkYellow: '#B57614', mkGreen: '#79740E', mkCyan: '#427B58', mkPurple: '#8F3F71',
+          btnPrimaryBg: '#D79921', btnPrimaryHover: '#E5A82F', btnPrimaryFg: '#1D2021',
+          accentSel: '#B57614', borderSel: '#B57614'
+        }
+      },
+      srcery: {
+        id: 'srcery',
+        label: 'Srcery',
+        dark: {
+          bgApp: '#1C1B19', bgSidebar: '#121212', bgElevated: '#262421', bgHover: '#302E2A', bgActive: '#3A3834', bgInput: '#141312',
+          textPrimary: '#FCE8C3', textStrong: '#FFF5DF', textSecondary: '#BAA67F', textMuted: '#918175',
+          mkPink: '#EF2F27', mkOrange: '#FF5F00', mkYellow: '#FBB829', mkGreen: '#519F50', mkCyan: '#0AAEB3', mkPurple: '#E02C6D',
+          btnPrimaryBg: '#FBB829', btnPrimaryHover: '#FCC64D', btnPrimaryFg: '#1C1B19',
+          accentSel: '#FBB829', borderSel: '#FBB829'
+        },
+        light: null
+      },
+      gotham: {
+        id: 'gotham',
+        label: 'Gotham',
+        dark: {
+          bgApp: '#0C1014', bgSidebar: '#090D12', bgElevated: '#11151C', bgHover: '#19212A', bgActive: '#24303D', bgInput: '#070A0E',
+          textPrimary: '#99D1CE', textStrong: '#D3EBE9', textSecondary: '#599CAB', textMuted: '#4E6A75',
+          mkPink: '#C23127', mkOrange: '#D26937', mkYellow: '#EDB443', mkGreen: '#2AA889', mkCyan: '#33859E', mkPurple: '#888CA6',
+          btnPrimaryBg: '#2AA889', btnPrimaryHover: '#36BC9B', btnPrimaryFg: '#090D12',
+          accentSel: '#2AA889', borderSel: '#2AA889'
+        },
+        light: null
+      },
+      sakura: {
+        id: 'sakura',
+        label: 'Sakura',
+        dark: null,
+        light: {
+          bgApp: '#FEEDF3', bgSidebar: '#F8E2EA', bgElevated: '#F0D4DE', bgHover: '#E6C4D1', bgActive: '#D9B2C1', bgInput: '#FFF7FA',
+          textPrimary: '#42383A', textStrong: '#2E1E22', textSecondary: '#5E4B50', textMuted: '#8A6D74',
+          mkPink: '#DF2D52', mkOrange: '#D95414', mkYellow: '#A6753B', mkGreen: '#2E916D', mkCyan: '#1D8991', mkPurple: '#7A359E',
+          btnPrimaryBg: '#DF2D52', btnPrimaryHover: '#E94466', btnPrimaryFg: '#FFFFFF',
+          accentSel: '#DF2D52', borderSel: '#DF2D52'
+        }
+      }
+    };
+    const APP_THEME_ORDER = ['monokai', 'nord', 'tokyo-night', 'modus', 'everforest', 'gruvbox', 'srcery', 'gotham', 'sakura'];
+
+    function hexToRgb(hex) {
+      const clean = String(hex || '').replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
+      const num = parseInt(full, 16) || 0;
+      return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
     }
-    function applyTheme(themePref) {
+    function hexToRgba(hex, alpha) {
+      const [r, g, b] = hexToRgb(hex);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+    function getContrastFg(hex) {
+      const [r, g, b] = hexToRgb(hex).map((v) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      });
+      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      return lum > 0.34 ? '#19181A' : '#FFFFFF';
+    }
+
+    const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    function resolveEffectiveTheme(schemeId, pref) {
+      const scheme = APP_THEMES[schemeId] || APP_THEMES.monokai;
+      const supportsLight = Boolean(scheme.light);
+      const supportsDark = Boolean(scheme.dark);
+      if (supportsLight && !supportsDark) return { scheme, supportsLight, supportsDark, effectiveMode: 'light', resolved: 'light' };
+      if (!supportsLight && supportsDark) return { scheme, supportsLight, supportsDark, effectiveMode: 'dark', resolved: 'dark' };
+      const mode = ['auto', 'light', 'dark'].includes(pref) ? pref : 'auto';
+      const resolved = mode === 'light' ? 'light' : mode === 'dark' ? 'dark' : (systemDarkQuery.matches ? 'dark' : 'light');
+      return { scheme, supportsLight, supportsDark, effectiveMode: mode, resolved };
+    }
+
+    function applyTheme(themePref = state.theme, schemeId = state.colorScheme) {
+      const cleanScheme = APP_THEMES[schemeId] ? schemeId : 'monokai';
       const mode = ['auto', 'light', 'dark'].includes(themePref) ? themePref : 'auto';
-      const resolved = resolveEffectiveTheme(mode);
+      state.colorScheme = cleanScheme;
       state.theme = mode;
+
+      const { scheme, supportsLight, supportsDark, effectiveMode, resolved } = resolveEffectiveTheme(cleanScheme, mode);
+      const p = resolved === 'light' ? scheme.light : scheme.dark;
+      const rootStyle = document.documentElement.style;
+      const isLight = resolved === 'light';
+
+      rootStyle.setProperty('--bg-app', p.bgApp);
+      rootStyle.setProperty('--bg-sidebar', p.bgSidebar);
+      rootStyle.setProperty('--bg-elevated', p.bgElevated);
+      rootStyle.setProperty('--bg-hover', p.bgHover);
+      rootStyle.setProperty('--bg-active', p.bgActive);
+      rootStyle.setProperty('--bg-input', p.bgInput);
+      rootStyle.setProperty('--bg-code-header', hexToRgba(p.textPrimary, 0.04));
+      rootStyle.setProperty('--bg-inline-editing', isLight ? hexToRgba(p.mkYellow, 0.14) : hexToRgba(p.bgInput, 0.55));
+      rootStyle.setProperty('--bg-inline-hover', hexToRgba(p.textPrimary, 0.03));
+      rootStyle.setProperty('--bg-split-source', hexToRgba(p.bgSidebar, isLight ? 0.65 : 0.45));
+      rootStyle.setProperty('--bg-backdrop', hexToRgba(p.bgSidebar, isLight ? 0.45 : 0.74));
+      rootStyle.setProperty('--bg-selected-note', hexToRgba(p.accentSel, isLight ? 0.13 : 0.11));
+      rootStyle.setProperty('--border-selected-note', hexToRgba(p.borderSel, isLight ? 0.36 : 0.30));
+      rootStyle.setProperty('--border-subtle', hexToRgba(p.textPrimary, isLight ? 0.11 : 0.09));
+      rootStyle.setProperty('--border-strong', hexToRgba(p.textPrimary, isLight ? 0.22 : 0.18));
+      rootStyle.setProperty('--text-primary', p.textPrimary);
+      rootStyle.setProperty('--text-strong', p.textStrong);
+      rootStyle.setProperty('--text-secondary', p.textSecondary);
+      rootStyle.setProperty('--text-muted', p.textMuted);
+      rootStyle.setProperty('--mk-pink', p.mkPink);
+      rootStyle.setProperty('--mk-orange', p.mkOrange);
+      rootStyle.setProperty('--mk-yellow', p.mkYellow);
+      rootStyle.setProperty('--mk-green', p.mkGreen);
+      rootStyle.setProperty('--mk-cyan', p.mkCyan);
+      rootStyle.setProperty('--mk-purple', p.mkPurple);
+      rootStyle.setProperty('--btn-primary-bg', p.btnPrimaryBg);
+      rootStyle.setProperty('--btn-primary-hover', p.btnPrimaryHover);
+      rootStyle.setProperty('--btn-primary-fg', p.btnPrimaryFg);
+      rootStyle.setProperty('--btn-danger-fg', getContrastFg(p.mkPink));
+      rootStyle.setProperty('--check-fg', getContrastFg(p.mkGreen));
+      rootStyle.setProperty('--mark-bg', hexToRgba(p.mkYellow, isLight ? 0.36 : 0.22));
+      rootStyle.setProperty('--quote-bg', hexToRgba(p.mkOrange, 0.09));
+      rootStyle.setProperty('--tag-bg', hexToRgba(p.mkPurple, 0.14));
+      rootStyle.setProperty('--tag-border', hexToRgba(p.mkPurple, 0.28));
+      rootStyle.setProperty('--cyan-soft', hexToRgba(p.mkCyan, 0.10));
+      rootStyle.setProperty('--cyan-soft-strong', hexToRgba(p.mkCyan, 0.22));
+      rootStyle.setProperty('--green-soft', hexToRgba(p.mkGreen, 0.16));
+      rootStyle.setProperty('--pink-soft', hexToRgba(p.mkPink, 0.15));
+      rootStyle.setProperty('--pink-border', hexToRgba(p.mkPink, 0.35));
+      rootStyle.setProperty('--orange-soft', hexToRgba(p.mkOrange, 0.14));
+      rootStyle.setProperty('--orange-border', hexToRgba(p.mkOrange, 0.45));
+      rootStyle.setProperty('--scroll-thumb', hexToRgba(p.textPrimary, 0.16));
+      rootStyle.setProperty('--scroll-thumb-hover', hexToRgba(p.textPrimary, 0.28));
+
       document.documentElement.setAttribute('data-theme', resolved);
-      document.documentElement.setAttribute('data-theme-mode', mode);
+      document.documentElement.setAttribute('data-color-scheme', cleanScheme);
+      document.documentElement.setAttribute('data-theme-mode', effectiveMode);
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', resolved === 'light' ? '#F1EDE6' : '#221F22');
+      if (metaTheme) metaTheme.setAttribute('content', p.bgSidebar);
 
       if (el.themeStatusText) {
-        if (mode === 'auto') el.themeStatusText.textContent = `Seguindo o dispositivo (${resolved === 'dark' ? 'Escuro' : 'Claro'})`;
-        else if (mode === 'light') el.themeStatusText.textContent = 'Sempre claro (Monokai Pro Light)';
-        else el.themeStatusText.textContent = 'Sempre escuro (Monokai Pro Dark)';
+        if (!supportsDark) {
+          el.themeStatusText.textContent = `${scheme.label} possui apenas tema claro (modo escuro indisponível)`;
+        } else if (!supportsLight) {
+          el.themeStatusText.textContent = `${scheme.label} possui apenas tema escuro (modo claro indisponível)`;
+        } else if (effectiveMode === 'auto') {
+          el.themeStatusText.textContent = `Seguindo o dispositivo (${resolved === 'dark' ? 'Escuro' : 'Claro'})`;
+        } else if (effectiveMode === 'light') {
+          el.themeStatusText.textContent = `Sempre claro (${scheme.label})`;
+        } else {
+          el.themeStatusText.textContent = `Sempre escuro (${scheme.label})`;
+        }
       }
-      if (el.themeSelectMount) {
+
+      if (el.colorSchemeSelectMount) {
+        const themeOptions = APP_THEME_ORDER.map((id) => ({ value: id, label: APP_THEMES[id].label }));
         renderCustomSelect(
-          el.themeSelectMount,
-          [
-            { value: 'auto', label: 'Automático (Sistema)' },
-            { value: 'light', label: 'Claro (Monokai Pro)' },
-            { value: 'dark', label: 'Escuro (Monokai Pro)' }
-          ],
-          mode,
-          (val) => { applyTheme(val); saveState(); }
+          el.colorSchemeSelectMount,
+          themeOptions,
+          cleanScheme,
+          (val) => { applyTheme(state.theme, val); saveState(); },
+          true
         );
       }
+
+      if (el.themeModeGroup) {
+        el.themeModeGroup.querySelectorAll('[data-theme-mode]').forEach((btn) => {
+          const btnMode = btn.dataset.themeMode;
+          const allowed = btnMode === 'light'
+            ? supportsLight
+            : btnMode === 'dark'
+              ? supportsDark
+              : (supportsLight && supportsDark);
+          btn.disabled = !allowed;
+          btn.setAttribute('aria-disabled', String(!allowed));
+          const isActive = allowed && effectiveMode === btnMode;
+          btn.classList.toggle('is-active', isActive);
+          btn.setAttribute('aria-pressed', String(isActive));
+        });
+      }
     }
-    systemDarkQuery.addEventListener('change', () => { if (state.theme === 'auto') applyTheme('auto'); });
+    systemDarkQuery.addEventListener('change', () => {
+      const { supportsLight, supportsDark } = resolveEffectiveTheme(state.colorScheme, state.theme);
+      if (state.theme === 'auto' && supportsLight && supportsDark) applyTheme('auto', state.colorScheme);
+    });
 
     /* =========================================================
        SYNTAX HIGHLIGHTING (HTML, CSS, JAVASCRIPT, C)
@@ -2770,7 +3080,7 @@
       showToast('Nota exportada em Markdown!');
     }
     function buildExportPayload(now = new Date()) {
-      return { app: 'Anotações', schemaVersion: 4, exportedAt: formatLocalIso(now), theme: state.theme, folders: state.folders, notes: state.notes, trash: state.trash };
+      return { app: 'Anotações', schemaVersion: 4, exportedAt: formatLocalIso(now), theme: state.theme, colorScheme: state.colorScheme, folders: state.folders, notes: state.notes, trash: state.trash };
     }
     function downloadJsonBackup() {
       const now = new Date(), url = URL.createObjectURL(new Blob([JSON.stringify(buildExportPayload(now), null, 2)], { type: 'application/json;charset=utf-8' }));
@@ -2795,7 +3105,9 @@
           if (state.importMode === 'replace') {
             state.folders = cleanFolders; state.notes = cleanNotes; state.trash = cleanTrash;
             state.activeNoteId = cleanNotes[0] ? cleanNotes[0].id : null;
-            if (['auto', 'light', 'dark'].includes(parsed.theme)) applyTheme(parsed.theme);
+            const nextTheme = ['auto', 'light', 'dark'].includes(parsed.theme) ? parsed.theme : state.theme;
+            const nextScheme = APP_THEMES[parsed.colorScheme] ? parsed.colorScheme : state.colorScheme;
+            applyTheme(nextTheme, nextScheme);
           } else {
             const ef = new Set(state.folders.map((f) => f.id)), en = new Set(state.notes.map((n) => n.id)), fMap = new Map();
             cleanFolders.forEach((f) => { const nid = ef.has(f.id) ? uid('fld') : f.id; fMap.set(f.id, nid); ef.add(nid); });
@@ -2820,7 +3132,7 @@
     function renderSettingsPage() {
       const f = state.folders.length, n = state.notes.length, t = state.trash.length;
       el.settingsStorageSummary.textContent = `${f} ${f === 1 ? 'pasta' : 'pastas'} · ${n} ${n === 1 ? 'nota' : 'notas'} · ${t} na lixeira`;
-      applyTheme(state.theme);
+      applyTheme(state.theme, state.colorScheme);
       renderCustomSelect(
         el.importModeSelectMount,
         [
@@ -2948,12 +3260,18 @@
       el.exportJsonBtn.addEventListener('click', downloadJsonBackup);
       el.copyJsonBtn.addEventListener('click', copyJsonBackup);
       el.importFileInput.addEventListener('change', (e) => handleImportFile(e.target.files[0]));
+      el.themeModeGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-theme-mode]');
+        if (!btn || btn.disabled) return;
+        applyTheme(btn.dataset.themeMode, state.colorScheme);
+        saveState();
+      });
       el.resetDataBtn.addEventListener('click', () => {
         openConfirmModal({
           title: 'Restaurar dados iniciais',
           message: 'Isso apagará todas as pastas, notas e itens da lixeira atuais e restaurará as notas de exemplo. Deseja continuar?',
           confirmText: 'Restaurar',
-          onConfirm: () => { resetToSeedData(true); applyTheme(state.theme); renderFolderTree(); renderSettingsPage(); el.searchInput.value = ''; showToast('Dados iniciais restaurados!'); }
+          onConfirm: () => { resetToSeedData(true); applyTheme(state.theme, state.colorScheme); renderFolderTree(); renderSettingsPage(); el.searchInput.value = ''; showToast('Dados iniciais restaurados!'); }
         });
       });
       el.settingsOpenChangelogBtn.addEventListener('click', () => navigateToPage('changelog'));
@@ -2992,6 +3310,7 @@
           state.activeNoteId = parsed.activeNoteId || (state.notes[0] ? state.notes[0].id : null);
           state.viewMode = ['inline', 'split', 'preview', 'raw'].includes(parsed.viewMode) ? parsed.viewMode : 'inline';
           state.theme = ['auto', 'light', 'dark'].includes(parsed.theme) ? parsed.theme : 'auto';
+          state.colorScheme = APP_THEMES[parsed.colorScheme] ? parsed.colorScheme : 'monokai';
           state.welcomeSeen = Boolean(parsed.welcomeSeen);
         } else {
           await resetToSeedData(false);
@@ -2999,7 +3318,7 @@
       } catch {
         await resetToSeedData(false);
       }
-      applyTheme(state.theme);
+      applyTheme(state.theme, state.colorScheme);
       bindEvents();
       renderFolderTree();
       if (!state.welcomeSeen) {

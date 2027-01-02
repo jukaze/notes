@@ -109,6 +109,12 @@ public class Anotacoes extends Activity {
 
     private static final String CHANGELOG_MD =
         "# Changelog\n\n" +
+        "## 2.2.0 - 2027-01-02 - 06:25: 2 mudanças\n" +
+        "- Adição do seletor de temas na página de Configurações nas versões web e Android com 9 paletas:\n" +
+        "  - `Monokai Pro (Padrão)`, `Tokyo Night`, `Modus`, `Everforest` e `Gruvbox` com modos claro e escuro\n" +
+        "  - `Nord Theme`, `Srcery` e `Gotham` (somente modo escuro) e `Sakura` (somente modo claro)\n" +
+        "- Bloqueio automático dos botões de modo Claro, Escuro e Automático nas Configurações conforme a disponibilidade do tema selecionado\n" +
+        "- Correções de bugs: 0 erros corrigidos\n\n" +
         "## 2.1.2 - 2026-12-30 - 13:05: 1 mudança\n" +
         "- Suporte aprimorado para keystore em base64 via GitHub Secrets no workflow de compilação do APK\n" +
         "  - Decodificação segura com remoção de quebras de linha e suporte a nomes alternativos de secrets\n" +
@@ -174,6 +180,34 @@ public class Anotacoes extends Activity {
         }
     }
 
+    private static final String[] THEME_IDS = {
+        "monokai", "nord", "tokyo-night", "modus", "everforest", "gruvbox", "srcery", "gotham", "sakura"
+    };
+    private static final String[] THEME_LABELS = {
+        "Monokai Pro (Padrão)", "Nord Theme", "Tokyo Night", "Modus", "Everforest", "Gruvbox", "Srcery", "Gotham", "Sakura"
+    };
+
+    private static boolean isValidColorScheme(String id) {
+        if (id == null) return false;
+        for (String t : THEME_IDS) if (t.equals(id)) return true;
+        return false;
+    }
+
+    private static String getColorSchemeLabel(String id) {
+        for (int i = 0; i < THEME_IDS.length; i++) {
+            if (THEME_IDS[i].equals(id)) return THEME_LABELS[i];
+        }
+        return THEME_LABELS[0];
+    }
+
+    private static boolean themeSupportsLight(String id) {
+        return !("nord".equals(id) || "srcery".equals(id) || "gotham".equals(id));
+    }
+
+    private static boolean themeSupportsDark(String id) {
+        return !"sakura".equals(id);
+    }
+
     static class Palette {
         boolean isLight;
         int bgApp, bgSidebar, bgElevated, bgHover, bgActive, bgInput;
@@ -181,34 +215,181 @@ public class Anotacoes extends Activity {
         int bgSelectedNote, borderSelectedNote, borderSubtle, borderStrong;
         int textPrimary, textStrong, textSecondary, textMuted;
         int mkPink, mkOrange, mkYellow, mkGreen, mkCyan, mkPurple;
-        int btnPrimaryBg, btnPrimaryFg, markBg, quoteBg, tagBg, tagBorder;
+        int btnPrimaryBg, btnPrimaryFg, btnDangerFg, checkMarkFg;
+        int markBg, quoteBg, tagBg, tagBorder;
+        int cyanSoft, cyanSoftStrong, greenSoft, pinkSoft, orangeSoft;
+
+        private static int withAlpha(int color, int alpha) {
+            return (color & 0x00FFFFFF) | ((alpha & 0xFF) << 24);
+        }
+
+        private static int contrastFg(int rgb) {
+            double r = ((rgb >> 16) & 0xFF) / 255.0;
+            double g = ((rgb >> 8) & 0xFF) / 255.0;
+            double b = (rgb & 0xFF) / 255.0;
+            r = r <= 0.03928 ? r / 12.92 : Math.pow((r + 0.055) / 1.055, 2.4);
+            g = g <= 0.03928 ? g / 12.92 : Math.pow((g + 0.055) / 1.055, 2.4);
+            b = b <= 0.03928 ? b / 12.92 : Math.pow((b + 0.055) / 1.055, 2.4);
+            double lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            return lum > 0.34 ? 0xFF19181A : 0xFFFFFFFF;
+        }
 
         static Palette of(boolean light) {
+            return of("monokai", light);
+        }
+
+        static Palette of(String schemeId, boolean requestedLight) {
+            String s = isValidColorScheme(schemeId) ? schemeId : "monokai";
+            boolean light = !themeSupportsDark(s) || (themeSupportsLight(s) && requestedLight);
             Palette p = new Palette();
             p.isLight = light;
-            if (!light) {
-                p.bgApp = 0xFF2D2A2E; p.bgSidebar = 0xFF221F22; p.bgElevated = 0xFF363337;
-                p.bgHover = 0xFF403E41; p.bgActive = 0xFF49464B; p.bgInput = 0xFF19181A;
-                p.bgCodeHeader = 0x0AFFFFFF; p.bgInlineEditing = 0x7319181A; p.bgSplitSource = 0x4019181A;
-                p.bgBackdrop = 0xB80F0E10; p.bgSelectedNote = 0x1AFFD866; p.borderSelectedNote = 0x47FFD866;
-                p.borderSubtle = 0x14FCFCFA; p.borderStrong = 0x29FCFCFA;
-                p.textPrimary = 0xFFFCFCFA; p.textStrong = 0xFFFFFFFF; p.textSecondary = 0xFFC1C0C0; p.textMuted = 0xFF727072;
-                p.mkPink = 0xFFFF6188; p.mkOrange = 0xFFFC9867; p.mkYellow = 0xFFFFD866;
-                p.mkGreen = 0xFFA9DC76; p.mkCyan = 0xFF78DCE8; p.mkPurple = 0xFFAB9DF2;
-                p.btnPrimaryBg = 0xFFFFD866; p.btnPrimaryFg = 0xFF19181A;
-                p.markBg = 0x38FFD866; p.quoteBg = 0x14FC9867; p.tagBg = 0x24AB9DF2; p.tagBorder = 0x47AB9DF2;
+            int accentSel = 0xFFFFD866;
+            int borderSel = 0xFFFFD866;
+
+            if ("nord".equals(s)) {
+                p.bgApp = 0xFF2E3440; p.bgSidebar = 0xFF242933; p.bgElevated = 0xFF3B4252;
+                p.bgHover = 0xFF434C5E; p.bgActive = 0xFF4C566A; p.bgInput = 0xFF1E232C;
+                p.textPrimary = 0xFFECEFF4; p.textStrong = 0xFFFFFFFF; p.textSecondary = 0xFFD8DEE9; p.textMuted = 0xFF7E8BA3;
+                p.mkPink = 0xFFBF616A; p.mkOrange = 0xFFD08770; p.mkYellow = 0xFFEBCB8B;
+                p.mkGreen = 0xFFA3BE8C; p.mkCyan = 0xFF88C0D0; p.mkPurple = 0xFFB48EAD;
+                p.btnPrimaryBg = 0xFF88C0D0; p.btnPrimaryFg = 0xFF1E232C;
+                accentSel = 0xFF88C0D0; borderSel = 0xFF88C0D0;
+            } else if ("tokyo-night".equals(s)) {
+                if (!light) {
+                    p.bgApp = 0xFF1A1B26; p.bgSidebar = 0xFF16161E; p.bgElevated = 0xFF24283B;
+                    p.bgHover = 0xFF292E42; p.bgActive = 0xFF343B58; p.bgInput = 0xFF13141C;
+                    p.textPrimary = 0xFFC0CAF5; p.textStrong = 0xFFE2E8FF; p.textSecondary = 0xFFA9B1D6; p.textMuted = 0xFF565F89;
+                    p.mkPink = 0xFFF7768E; p.mkOrange = 0xFFFF9E64; p.mkYellow = 0xFFE0AF68;
+                    p.mkGreen = 0xFF9ECE6A; p.mkCyan = 0xFF7DCFFF; p.mkPurple = 0xFFBB9AF7;
+                    p.btnPrimaryBg = 0xFF7AA2F7; p.btnPrimaryFg = 0xFF13141C;
+                    accentSel = 0xFF7AA2F7; borderSel = 0xFF7AA2F7;
+                } else {
+                    p.bgApp = 0xFFE1E2E7; p.bgSidebar = 0xFFD5D6DB; p.bgElevated = 0xFFC8CAD3;
+                    p.bgHover = 0xFFBDC0CC; p.bgActive = 0xFFB1B5C4; p.bgInput = 0xFFF2F3F7;
+                    p.textPrimary = 0xFF343B58; p.textStrong = 0xFF1F2335; p.textSecondary = 0xFF4C506B; p.textMuted = 0xFF737A99;
+                    p.mkPink = 0xFFF52A65; p.mkOrange = 0xFFB15C00; p.mkYellow = 0xFF8C6C3E;
+                    p.mkGreen = 0xFF587539; p.mkCyan = 0xFF007197; p.mkPurple = 0xFF7847BD;
+                    p.btnPrimaryBg = 0xFF2E7DE9; p.btnPrimaryFg = 0xFFFFFFFF;
+                    accentSel = 0xFF2E7DE9; borderSel = 0xFF2E7DE9;
+                }
+            } else if ("modus".equals(s)) {
+                if (!light) {
+                    p.bgApp = 0xFF000000; p.bgSidebar = 0xFF121212; p.bgElevated = 0xFF1E1E1E;
+                    p.bgHover = 0xFF2B2B2B; p.bgActive = 0xFF373737; p.bgInput = 0xFF0A0A0A;
+                    p.textPrimary = 0xFFFFFFFF; p.textStrong = 0xFFFFFFFF; p.textSecondary = 0xFFC4C4C4; p.textMuted = 0xFF8E8E8E;
+                    p.mkPink = 0xFFFF5F59; p.mkOrange = 0xFFFF9560; p.mkYellow = 0xFFD0BC00;
+                    p.mkGreen = 0xFF44BC44; p.mkCyan = 0xFF00D3D0; p.mkPurple = 0xFFB6A0FF;
+                    p.btnPrimaryBg = 0xFF2F94FF; p.btnPrimaryFg = 0xFF000000;
+                    accentSel = 0xFF2F94FF; borderSel = 0xFF2F94FF;
+                } else {
+                    p.bgApp = 0xFFFFFFFF; p.bgSidebar = 0xFFF2F2F2; p.bgElevated = 0xFFE6E6E6;
+                    p.bgHover = 0xFFDBDBDB; p.bgActive = 0xFFCECECE; p.bgInput = 0xFFFAFAFA;
+                    p.textPrimary = 0xFF000000; p.textStrong = 0xFF000000; p.textSecondary = 0xFF404040; p.textMuted = 0xFF6E6E6E;
+                    p.mkPink = 0xFFA60000; p.mkOrange = 0xFF884900; p.mkYellow = 0xFF6F5500;
+                    p.mkGreen = 0xFF006800; p.mkCyan = 0xFF005E8B; p.mkPurple = 0xFF721045;
+                    p.btnPrimaryBg = 0xFF0031A9; p.btnPrimaryFg = 0xFFFFFFFF;
+                    accentSel = 0xFF0031A9; borderSel = 0xFF0031A9;
+                }
+            } else if ("everforest".equals(s)) {
+                if (!light) {
+                    p.bgApp = 0xFF2D353B; p.bgSidebar = 0xFF232A2E; p.bgElevated = 0xFF343F44;
+                    p.bgHover = 0xFF3D484D; p.bgActive = 0xFF475258; p.bgInput = 0xFF1E2428;
+                    p.textPrimary = 0xFFD3C6AA; p.textStrong = 0xFFEDE3CE; p.textSecondary = 0xFFB5AD99; p.textMuted = 0xFF7A8478;
+                    p.mkPink = 0xFFE67E80; p.mkOrange = 0xFFE69875; p.mkYellow = 0xFFDBBC7F;
+                    p.mkGreen = 0xFFA7C080; p.mkCyan = 0xFF7FBBB3; p.mkPurple = 0xFFD699B6;
+                    p.btnPrimaryBg = 0xFFA7C080; p.btnPrimaryFg = 0xFF232A2E;
+                    accentSel = 0xFFA7C080; borderSel = 0xFFA7C080;
+                } else {
+                    p.bgApp = 0xFFFDF6E3; p.bgSidebar = 0xFFF4F0D9; p.bgElevated = 0xFFEFEBD4;
+                    p.bgHover = 0xFFE6E2CC; p.bgActive = 0xFFDDD9C4; p.bgInput = 0xFFFFFBEF;
+                    p.textPrimary = 0xFF5C6A72; p.textStrong = 0xFF3D484D; p.textSecondary = 0xFF708089; p.textMuted = 0xFF939F91;
+                    p.mkPink = 0xFFF85552; p.mkOrange = 0xFFF57D26; p.mkYellow = 0xFFDFA000;
+                    p.mkGreen = 0xFF8DA101; p.mkCyan = 0xFF35A77C; p.mkPurple = 0xFFDF69BA;
+                    p.btnPrimaryBg = 0xFF8DA101; p.btnPrimaryFg = 0xFFFFFFFF;
+                    accentSel = 0xFF8DA101; borderSel = 0xFF8DA101;
+                }
+            } else if ("gruvbox".equals(s)) {
+                if (!light) {
+                    p.bgApp = 0xFF282828; p.bgSidebar = 0xFF1D2021; p.bgElevated = 0xFF32302F;
+                    p.bgHover = 0xFF3C3836; p.bgActive = 0xFF504945; p.bgInput = 0xFF181A1B;
+                    p.textPrimary = 0xFFEBDBB2; p.textStrong = 0xFFFBF1C7; p.textSecondary = 0xFFBDAE93; p.textMuted = 0xFF928374;
+                    p.mkPink = 0xFFFB4934; p.mkOrange = 0xFFFE8019; p.mkYellow = 0xFFFABD2F;
+                    p.mkGreen = 0xFFB8BB26; p.mkCyan = 0xFF8EC07C; p.mkPurple = 0xFFD3869B;
+                    p.btnPrimaryBg = 0xFFFABD2F; p.btnPrimaryFg = 0xFF1D2021;
+                    accentSel = 0xFFFABD2F; borderSel = 0xFFFABD2F;
+                } else {
+                    p.bgApp = 0xFFFBF1C7; p.bgSidebar = 0xFFF2E5BC; p.bgElevated = 0xFFEBDBB2;
+                    p.bgHover = 0xFFE0CFA2; p.bgActive = 0xFFD5C4A1; p.bgInput = 0xFFFFF9E2;
+                    p.textPrimary = 0xFF3C3836; p.textStrong = 0xFF282828; p.textSecondary = 0xFF504945; p.textMuted = 0xFF7C6F64;
+                    p.mkPink = 0xFF9D0006; p.mkOrange = 0xFFAF3A03; p.mkYellow = 0xFFB57614;
+                    p.mkGreen = 0xFF79740E; p.mkCyan = 0xFF427B58; p.mkPurple = 0xFF8F3F71;
+                    p.btnPrimaryBg = 0xFFD79921; p.btnPrimaryFg = 0xFF1D2021;
+                    accentSel = 0xFFB57614; borderSel = 0xFFB57614;
+                }
+            } else if ("srcery".equals(s)) {
+                p.bgApp = 0xFF1C1B19; p.bgSidebar = 0xFF121212; p.bgElevated = 0xFF262421;
+                p.bgHover = 0xFF302E2A; p.bgActive = 0xFF3A3834; p.bgInput = 0xFF141312;
+                p.textPrimary = 0xFFFCE8C3; p.textStrong = 0xFFFFF5DF; p.textSecondary = 0xFFBAA67F; p.textMuted = 0xFF918175;
+                p.mkPink = 0xFFEF2F27; p.mkOrange = 0xFFFF5F00; p.mkYellow = 0xFFFBB829;
+                p.mkGreen = 0xFF519F50; p.mkCyan = 0xFF0AAEB3; p.mkPurple = 0xFFE02C6D;
+                p.btnPrimaryBg = 0xFFFBB829; p.btnPrimaryFg = 0xFF1C1B19;
+                accentSel = 0xFFFBB829; borderSel = 0xFFFBB829;
+            } else if ("gotham".equals(s)) {
+                p.bgApp = 0xFF0C1014; p.bgSidebar = 0xFF090D12; p.bgElevated = 0xFF11151C;
+                p.bgHover = 0xFF19212A; p.bgActive = 0xFF24303D; p.bgInput = 0xFF070A0E;
+                p.textPrimary = 0xFF99D1CE; p.textStrong = 0xFFD3EBE9; p.textSecondary = 0xFF599CAB; p.textMuted = 0xFF4E6A75;
+                p.mkPink = 0xFFC23127; p.mkOrange = 0xFFD26937; p.mkYellow = 0xFFEDB443;
+                p.mkGreen = 0xFF2AA889; p.mkCyan = 0xFF33859E; p.mkPurple = 0xFF888CA6;
+                p.btnPrimaryBg = 0xFF2AA889; p.btnPrimaryFg = 0xFF090D12;
+                accentSel = 0xFF2AA889; borderSel = 0xFF2AA889;
+            } else if ("sakura".equals(s)) {
+                p.bgApp = 0xFFFEEDF3; p.bgSidebar = 0xFFF8E2EA; p.bgElevated = 0xFFF0D4DE;
+                p.bgHover = 0xFFE6C4D1; p.bgActive = 0xFFD9B2C1; p.bgInput = 0xFFFFF7FA;
+                p.textPrimary = 0xFF42383A; p.textStrong = 0xFF2E1E22; p.textSecondary = 0xFF5E4B50; p.textMuted = 0xFF8A6D74;
+                p.mkPink = 0xFFDF2D52; p.mkOrange = 0xFFD95414; p.mkYellow = 0xFFA6753B;
+                p.mkGreen = 0xFF2E916D; p.mkCyan = 0xFF1D8991; p.mkPurple = 0xFF7A359E;
+                p.btnPrimaryBg = 0xFFDF2D52; p.btnPrimaryFg = 0xFFFFFFFF;
+                accentSel = 0xFFDF2D52; borderSel = 0xFFDF2D52;
             } else {
-                p.bgApp = 0xFFFAF8F5; p.bgSidebar = 0xFFF1EDE6; p.bgElevated = 0xFFE6E1D8;
-                p.bgHover = 0xFFDDD7CC; p.bgActive = 0xFFD1C9BC; p.bgInput = 0xFFFFFFFF;
-                p.bgCodeHeader = 0x0B2D2A2E; p.bgInlineEditing = 0x24FFD866; p.bgSplitSource = 0xA6F1EDE6;
-                p.bgBackdrop = 0x6B221F22; p.bgSelectedNote = 0x21D99B00; p.borderSelectedNote = 0x59B8860B;
-                p.borderSubtle = 0x1A2D2A2E; p.borderStrong = 0x332D2A2E;
-                p.textPrimary = 0xFF2D2A2E; p.textStrong = 0xFF19181A; p.textSecondary = 0xFF555058; p.textMuted = 0xFF847E87;
-                p.mkPink = 0xFFD93660; p.mkOrange = 0xFFD16024; p.mkYellow = 0xFFA87300;
-                p.mkGreen = 0xFF498727; p.mkCyan = 0xFF0D8396; p.mkPurple = 0xFF735BC9;
-                p.btnPrimaryBg = 0xFFF4C443; p.btnPrimaryFg = 0xFF19181A;
-                p.markBg = 0x6BFFD866; p.quoteBg = 0x14D16024; p.tagBg = 0x24735BC9; p.tagBorder = 0x47735BC9;
+                // Monokai Pro (Padrão)
+                if (!light) {
+                    p.bgApp = 0xFF2D2A2E; p.bgSidebar = 0xFF221F22; p.bgElevated = 0xFF363337;
+                    p.bgHover = 0xFF403E41; p.bgActive = 0xFF49464B; p.bgInput = 0xFF19181A;
+                    p.textPrimary = 0xFFFCFCFA; p.textStrong = 0xFFFFFFFF; p.textSecondary = 0xFFC1C0C0; p.textMuted = 0xFF727072;
+                    p.mkPink = 0xFFFF6188; p.mkOrange = 0xFFFC9867; p.mkYellow = 0xFFFFD866;
+                    p.mkGreen = 0xFFA9DC76; p.mkCyan = 0xFF78DCE8; p.mkPurple = 0xFFAB9DF2;
+                    p.btnPrimaryBg = 0xFFFFD866; p.btnPrimaryFg = 0xFF19181A;
+                    accentSel = 0xFFFFD866; borderSel = 0xFFFFD866;
+                } else {
+                    p.bgApp = 0xFFFAF8F5; p.bgSidebar = 0xFFF1EDE6; p.bgElevated = 0xFFE6E1D8;
+                    p.bgHover = 0xFFDDD7CC; p.bgActive = 0xFFD1C9BC; p.bgInput = 0xFFFFFFFF;
+                    p.textPrimary = 0xFF2D2A2E; p.textStrong = 0xFF19181A; p.textSecondary = 0xFF555058; p.textMuted = 0xFF847E87;
+                    p.mkPink = 0xFFD93660; p.mkOrange = 0xFFD16024; p.mkYellow = 0xFFA87300;
+                    p.mkGreen = 0xFF498727; p.mkCyan = 0xFF0D8396; p.mkPurple = 0xFF735BC9;
+                    p.btnPrimaryBg = 0xFFF4C443; p.btnPrimaryFg = 0xFF19181A;
+                    accentSel = 0xFFD99B00; borderSel = 0xFFB8860B;
+                }
             }
+
+            p.bgCodeHeader = withAlpha(p.textPrimary, 0x0A);
+            p.bgInlineEditing = light ? withAlpha(p.mkYellow, 0x24) : withAlpha(p.bgInput, 0x8C);
+            p.bgSplitSource = withAlpha(p.bgSidebar, light ? 0xA6 : 0x73);
+            p.bgBackdrop = withAlpha(p.bgSidebar, light ? 0x73 : 0xBD);
+            p.bgSelectedNote = withAlpha(accentSel, light ? 0x21 : 0x1C);
+            p.borderSelectedNote = withAlpha(borderSel, light ? 0x59 : 0x4D);
+            p.borderSubtle = withAlpha(p.textPrimary, light ? 0x1C : 0x17);
+            p.borderStrong = withAlpha(p.textPrimary, light ? 0x38 : 0x2E);
+            p.btnDangerFg = contrastFg(p.mkPink);
+            p.checkMarkFg = contrastFg(p.mkGreen);
+            p.markBg = withAlpha(p.mkYellow, light ? 0x5C : 0x38);
+            p.quoteBg = withAlpha(p.mkOrange, 0x17);
+            p.tagBg = withAlpha(p.mkPurple, 0x24);
+            p.tagBorder = withAlpha(p.mkPurple, 0x47);
+            p.cyanSoft = withAlpha(p.mkCyan, 0x1A);
+            p.cyanSoftStrong = withAlpha(p.mkCyan, 0x38);
+            p.greenSoft = withAlpha(p.mkGreen, 0x29);
+            p.pinkSoft = withAlpha(p.mkPink, 0x26);
+            p.orangeSoft = withAlpha(p.mkOrange, 0x24);
             return p;
         }
     }
@@ -379,6 +560,7 @@ public class Anotacoes extends Activity {
     private String activeNoteId = null;
     private String viewMode = "inline"; // inline | split | preview | raw
     private String themePref = "auto";  // auto | light | dark
+    private String colorScheme = "monokai"; // monokai | nord | tokyo-night | modus | everforest | gruvbox | srcery | gotham | sakura
     private String searchQuery = "";
     private String activeTagFilter = "";
     private String currentPage = "editor"; // editor | trash | settings | welcome | changelog
@@ -484,9 +666,17 @@ public class Anotacoes extends Activity {
         return getResources().getConfiguration().screenWidthDp >= 768;
     }
 
+    private String resolveEffectiveMode() {
+        if (themeSupportsLight(colorScheme) && !themeSupportsDark(colorScheme)) return "light";
+        if (!themeSupportsLight(colorScheme) && themeSupportsDark(colorScheme)) return "dark";
+        if ("light".equals(themePref) || "dark".equals(themePref)) return themePref;
+        return "auto";
+    }
+
     private boolean resolveIsLightTheme() {
-        if ("light".equals(themePref)) return true;
-        if ("dark".equals(themePref)) return false;
+        String eff = resolveEffectiveMode();
+        if ("light".equals(eff)) return true;
+        if ("dark".equals(eff)) return false;
         int night = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         return night != Configuration.UI_MODE_NIGHT_YES;
     }
@@ -504,7 +694,7 @@ public class Anotacoes extends Activity {
         getWindow().setNavigationBarColor(Color.TRANSPARENT);
 
         loadState();
-        pal = Palette.of(resolveIsLightTheme());
+        pal = Palette.of(colorScheme, resolveIsLightTheme());
 
         buildRootShell();
         setContentView(rootOverlay);
@@ -547,7 +737,7 @@ public class Anotacoes extends Activity {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        pal = Palette.of(resolveIsLightTheme());
+        pal = Palette.of(colorScheme, resolveIsLightTheme());
         updateSystemBarsAppearance();
         rebuildFullUi();
     }
@@ -589,6 +779,7 @@ public class Anotacoes extends Activity {
     }
 
     private void updateSystemBarsAppearance() {
+        getWindow().getDecorView().setBackgroundColor(pal.bgApp);
         if (Build.VERSION.SDK_INT >= 30) {
             WindowInsetsController wic = getWindow().getInsetsController();
             if (wic != null) {
@@ -621,7 +812,7 @@ public class Anotacoes extends Activity {
         n1.createdAt = now; n1.updatedAt = now;
         n1.content =
             "# Bem-vindo ao Anotações\n\n" +
-            "Este app usa o tema **Monokai Pro** (claro e escuro) e possui **pré-visualização inline ao vivo**.\n" +
+            "Este app possui **9 temas personalizáveis** nas Configurações (Monokai Pro, Nord, Tokyo Night, Modus, Everforest, Gruvbox, Srcery, Gotham e Sakura) e **pré-visualização inline ao vivo**.\n" +
             "Clique em qualquer linha para editá-la em Markdown — as demais permanecem formatadas!\n\n" +
             "## Recursos principais\n" +
             "- [x] Pastas e **subpastas** organizadas com cores\n" +
@@ -658,11 +849,14 @@ public class Anotacoes extends Activity {
         activeNoteId = n1.id;
         viewMode = "inline";
         themePref = "auto";
+        colorScheme = "monokai";
     }
 
     private void loadState() {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         themePref = prefs.getString("theme", "auto");
+        String savedScheme = prefs.getString("colorScheme", "monokai");
+        colorScheme = isValidColorScheme(savedScheme) ? savedScheme : "monokai";
         viewMode = prefs.getString("viewMode", "inline");
         activeNoteId = prefs.getString("activeNoteId", null);
         welcomeSeen = prefs.getBoolean("welcomeSeen", false);
@@ -697,6 +891,7 @@ public class Anotacoes extends Activity {
             SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
             prefs.edit()
                 .putString("theme", themePref)
+                .putString("colorScheme", colorScheme)
                 .putString("viewMode", viewMode)
                 .putString("activeNoteId", activeNoteId)
                 .putBoolean("welcomeSeen", welcomeSeen)
@@ -724,6 +919,7 @@ public class Anotacoes extends Activity {
         sdf.setTimeZone(TimeZone.getDefault());
         root.put("exportedAt", sdf.format(new Date()));
         root.put("theme", themePref);
+        root.put("colorScheme", colorScheme);
 
         JSONArray fa = new JSONArray();
         for (FolderItem f : folders) fa.put(f.toJson());
@@ -776,11 +972,11 @@ public class Anotacoes extends Activity {
             activeNoteId = notes.isEmpty() ? null : notes.get(0).id;
             if (applyThemeFromJson) {
                 String t = parsed.optString("theme", "");
-                if ("auto".equals(t) || "light".equals(t) || "dark".equals(t)) {
-                    themePref = t;
-                    pal = Palette.of(resolveIsLightTheme());
-                    updateSystemBarsAppearance();
-                }
+                String cs = parsed.optString("colorScheme", "");
+                if ("auto".equals(t) || "light".equals(t) || "dark".equals(t)) themePref = t;
+                if (isValidColorScheme(cs)) colorScheme = cs;
+                pal = Palette.of(colorScheme, resolveIsLightTheme());
+                updateSystemBarsAppearance();
             }
         } else {
             Set<String> existingF = new HashSet<>();
@@ -1252,7 +1448,7 @@ public class Anotacoes extends Activity {
             this.checkedColor = pal.mkGreen;
             this.borderColor = pal.borderStrong;
             this.bgColor = pal.bgInput;
-            this.checkMarkColor = 0xFF19181A;
+            this.checkMarkColor = pal.checkMarkFg;
         }
         @Override protected void onDraw(Canvas c) {
             float r = getResources().getDisplayMetrics().density * 4f;
@@ -1643,7 +1839,7 @@ public class Anotacoes extends Activity {
         rootDropZoneView.setTextSize(12.5f);
         rootDropZoneView.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
         rootDropZoneView.setGravity(Gravity.CENTER);
-        rootDropZoneView.setBackground(roundRect(0x1478DCE8, pal.mkCyan, dp(1), 6));
+        rootDropZoneView.setBackground(roundRect(pal.cyanSoft, pal.mkCyan, dp(1), 6));
         rootDropZoneView.setPadding(dp(10), dp(8), dp(10), dp(8));
         rootDropZoneView.setVisibility(View.GONE);
         LinearLayout.LayoutParams rdp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -2155,7 +2351,7 @@ public class Anotacoes extends Activity {
             navTrashBtn.getLocationOnScreen(loc);
             if (rx >= loc[0] && rx <= loc[0] + navTrashBtn.getWidth() && ry >= loc[1] && ry <= loc[1] + navTrashBtn.getHeight()) {
                 dropTargetType = "trash";
-                navTrashBtn.setBackground(roundRect(0x26FF6188, pal.mkPink, dp(1), 6));
+                navTrashBtn.setBackground(roundRect(pal.pinkSoft, pal.mkPink, dp(1), 6));
                 return;
             }
         }
@@ -2163,7 +2359,7 @@ public class Anotacoes extends Activity {
             rootDropZoneView.getLocationOnScreen(loc);
             if (rx >= loc[0] && rx <= loc[0] + rootDropZoneView.getWidth() && ry >= loc[1] && ry <= loc[1] + rootDropZoneView.getHeight()) {
                 dropTargetType = "root";
-                rootDropZoneView.setBackground(roundRect(0x3878DCE8, pal.mkCyan, dp(2), 6));
+                rootDropZoneView.setBackground(roundRect(pal.cyanSoftStrong, pal.mkCyan, dp(2), 6));
                 return;
             }
         }
@@ -2178,10 +2374,10 @@ public class Anotacoes extends Activity {
                     float ratio = (ry - loc[1]) / Math.max(row.getHeight(), 1f);
                     dropTargetType = "folder"; dropTargetId = tid;
                     dropPosition = ratio < 0.25f ? "before" : (ratio > 0.75f ? "after" : "inside");
-                    row.setBackground(roundRect(0x28A9DC76, pal.mkCyan, dp(1), 6));
+                    row.setBackground(roundRect(pal.greenSoft, pal.mkCyan, dp(1), 6));
                 } else {
                     dropTargetType = "folder"; dropTargetId = tid; dropPosition = "inside";
-                    row.setBackground(roundRect(0x28A9DC76, pal.mkGreen, dp(1), 6));
+                    row.setBackground(roundRect(pal.greenSoft, pal.mkGreen, dp(1), 6));
                 }
                 return;
             }
@@ -2197,7 +2393,7 @@ public class Anotacoes extends Activity {
                     float ratio = (ry - loc[1]) / Math.max(row.getHeight(), 1f);
                     dropTargetType = "note"; dropTargetId = tid;
                     dropPosition = ratio < 0.5f ? "before" : "after";
-                    row.setBackground(roundRect(0x2278DCE8, pal.mkCyan, dp(1), 6));
+                    row.setBackground(roundRect(pal.cyanSoftStrong, pal.mkCyan, dp(1), 6));
                     return;
                 }
             }
@@ -2210,7 +2406,7 @@ public class Anotacoes extends Activity {
             boolean isSel = TextUtils.equals(e.getKey(), activeNoteId) && "editor".equals(currentPage);
             e.getValue().setBackground(roundRect(isSel ? pal.bgSelectedNote : Color.TRANSPARENT, isSel ? pal.borderSelectedNote : Color.TRANSPARENT, isSel ? dp(1) : 0, 6));
         }
-        rootDropZoneView.setBackground(roundRect(0x1478DCE8, pal.mkCyan, dp(1), 6));
+        rootDropZoneView.setBackground(roundRect(pal.cyanSoft, pal.mkCyan, dp(1), 6));
         updateNavHighlights();
     }
 
@@ -2328,7 +2524,7 @@ public class Anotacoes extends Activity {
         b.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
         b.setGravity(Gravity.CENTER);
         if (danger) {
-            b.setTextColor(0xFFFFFFFF);
+            b.setTextColor(pal.btnDangerFg);
             b.setBackground(roundRect(pal.mkPink, 0, 0, 6));
         } else if (primary) {
             b.setTextColor(pal.btnPrimaryFg);
@@ -2359,7 +2555,7 @@ public class Anotacoes extends Activity {
             card.setPadding(dp(24), dp(28), dp(24), dp(28));
 
             TextView badge = new TextView(this);
-            badge.setText("Monokai Pro Markdown");
+            badge.setText("Anotações Markdown");
             badge.setTextColor(pal.mkPurple);
             badge.setTextSize(12f);
             badge.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
@@ -3176,40 +3372,123 @@ public class Anotacoes extends Activity {
 
         // 1. Aparência
         LinearLayout themeCard = makeSettingsCard("Aparência");
-        TextView themeTitle = new TextView(this);
-        themeTitle.setText("Tema (Monokai Pro)");
-        themeTitle.setTextColor(pal.textPrimary);
-        themeTitle.setTextSize(14.5f);
-        themeTitle.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
-        themeCard.addView(themeTitle);
+        TextView schemeTitle = new TextView(this);
+        schemeTitle.setText("Tema do aplicativo");
+        schemeTitle.setTextColor(pal.textPrimary);
+        schemeTitle.setTextSize(14.5f);
+        schemeTitle.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
+        themeCard.addView(schemeTitle);
 
-        TextView themeDesc = new TextView(this);
-        String resolvedName = pal.isLight ? "Claro" : "Escuro";
-        if ("auto".equals(themePref)) themeDesc.setText("Seguindo o dispositivo (" + resolvedName + ")");
-        else if ("light".equals(themePref)) themeDesc.setText("Sempre claro (Monokai Pro Light)");
-        else themeDesc.setText("Sempre escuro (Monokai Pro Dark)");
-        themeDesc.setTextColor(pal.textMuted);
-        themeDesc.setTextSize(12.5f);
-        themeDesc.setPadding(0, dp(2), 0, dp(10));
-        themeCard.addView(themeDesc);
+        TextView schemeDesc = new TextView(this);
+        schemeDesc.setText("Escolha a paleta de cores da interface e do editor Markdown");
+        schemeDesc.setTextColor(pal.textMuted);
+        schemeDesc.setTextSize(12.5f);
+        schemeDesc.setPadding(0, dp(2), 0, dp(10));
+        themeCard.addView(schemeDesc);
 
-        String themeBtnLabel = "auto".equals(themePref) ? "Automático (Sistema)" : ("light".equals(themePref) ? "Claro (Monokai Pro)" : "Escuro (Monokai Pro)");
-        LinearLayout themeDrop = makeDropdownTrigger(themeBtnLabel);
-        themeDrop.setOnClickListener(v -> {
-            List<DropdownOption> opts = Arrays.asList(
-                new DropdownOption("auto", "Automático (Sistema)"),
-                new DropdownOption("light", "Claro (Monokai Pro)"),
-                new DropdownOption("dark", "Escuro (Monokai Pro)")
-            );
-            showCustomDropdown(themeDrop, opts, themePref, val -> {
-                themePref = val;
-                pal = Palette.of(resolveIsLightTheme());
+        LinearLayout schemeDrop = makeDropdownTrigger(getColorSchemeLabel(colorScheme));
+        schemeDrop.setOnClickListener(v -> {
+            List<DropdownOption> opts = new ArrayList<>();
+            for (int i = 0; i < THEME_IDS.length; i++) {
+                opts.add(new DropdownOption(THEME_IDS[i], THEME_LABELS[i]));
+            }
+            showCustomDropdown(schemeDrop, opts, colorScheme, val -> {
+                colorScheme = val;
+                pal = Palette.of(colorScheme, resolveIsLightTheme());
                 updateSystemBarsAppearance();
                 saveStateImmediate(false);
                 rebuildFullUi();
             });
         });
-        themeCard.addView(themeDrop);
+        themeCard.addView(schemeDrop);
+
+        View appDiv = new View(this);
+        appDiv.setBackgroundColor(pal.borderSubtle);
+        LinearLayout.LayoutParams appDivLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1));
+        appDivLp.setMargins(0, dp(14), 0, dp(14));
+        themeCard.addView(appDiv, appDivLp);
+
+        TextView themeTitle = new TextView(this);
+        themeTitle.setText("Modo claro / escuro");
+        themeTitle.setTextColor(pal.textPrimary);
+        themeTitle.setTextSize(14.5f);
+        themeTitle.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
+        themeCard.addView(themeTitle);
+
+        boolean supportsLight = themeSupportsLight(colorScheme);
+        boolean supportsDark = themeSupportsDark(colorScheme);
+        String effectiveMode = resolveEffectiveMode();
+        String schemeLabel = getColorSchemeLabel(colorScheme);
+
+        TextView themeDesc = new TextView(this);
+        if (!supportsDark) {
+            themeDesc.setText(schemeLabel + " possui apenas tema claro (modo escuro indisponível)");
+        } else if (!supportsLight) {
+            themeDesc.setText(schemeLabel + " possui apenas tema escuro (modo claro indisponível)");
+        } else if ("auto".equals(effectiveMode)) {
+            themeDesc.setText("Seguindo o dispositivo (" + (pal.isLight ? "Claro" : "Escuro") + ")");
+        } else if ("light".equals(effectiveMode)) {
+            themeDesc.setText("Sempre claro (" + schemeLabel + ")");
+        } else {
+            themeDesc.setText("Sempre escuro (" + schemeLabel + ")");
+        }
+        themeDesc.setTextColor(pal.textMuted);
+        themeDesc.setTextSize(12.5f);
+        themeDesc.setPadding(0, dp(2), 0, dp(10));
+        themeCard.addView(themeDesc);
+
+        LinearLayout modeRow = new LinearLayout(this);
+        modeRow.setOrientation(LinearLayout.HORIZONTAL);
+        modeRow.setBackground(roundRect(pal.bgInput, pal.borderStrong, dp(1), 6));
+        modeRow.setPadding(dp(4), dp(4), dp(4), dp(4));
+
+        String[] modeIds = {"auto", "light", "dark"};
+        String[] modeLabels = {"Automático", "Claro", "Escuro"};
+        for (int i = 0; i < modeIds.length; i++) {
+            final String mId = modeIds[i];
+            boolean allowed = "light".equals(mId) ? supportsLight : ("dark".equals(mId) ? supportsDark : (supportsLight && supportsDark));
+            boolean isActive = allowed && effectiveMode.equals(mId);
+
+            TextView mb = new TextView(this);
+            mb.setText(modeLabels[i]);
+            mb.setTextSize(13f);
+            mb.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
+            mb.setGravity(Gravity.CENTER);
+            mb.setPadding(dp(8), dp(8), dp(8), dp(8));
+
+            if (isActive) {
+                mb.setBackground(roundRect(pal.btnPrimaryBg, 0, 0, 4));
+                mb.setTextColor(pal.btnPrimaryFg);
+            } else {
+                mb.setBackgroundColor(Color.TRANSPARENT);
+                mb.setTextColor(allowed ? pal.textSecondary : pal.textMuted);
+            }
+
+            if (allowed) {
+                mb.setEnabled(true);
+                mb.setClickable(true);
+                mb.setAlpha(1f);
+                applyPressAnim(mb);
+                mb.setOnClickListener(v -> {
+                    if (!mId.equals(themePref)) {
+                        themePref = mId;
+                        pal = Palette.of(colorScheme, resolveIsLightTheme());
+                        updateSystemBarsAppearance();
+                        saveStateImmediate(false);
+                        rebuildFullUi();
+                    }
+                });
+            } else {
+                mb.setEnabled(false);
+                mb.setClickable(false);
+                mb.setAlpha(0.34f);
+            }
+
+            LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i > 0) mlp.leftMargin = dp(4);
+            modeRow.addView(mb, mlp);
+        }
+        themeCard.addView(modeRow);
         body.addView(themeCard);
 
         // 2. Backup e dados (JSON) - SOMENTE NA PÁGINA DE CONFIGURAÇÕES
@@ -3299,9 +3578,10 @@ public class Anotacoes extends Activity {
                 editingBlockIndex = -1;
                 searchQuery = "";
                 activeTagFilter = "";
+                pal = Palette.of(colorScheme, resolveIsLightTheme());
+                updateSystemBarsAppearance();
                 saveStateImmediate(false);
-                renderFolderTree();
-                renderCurrentPage();
+                rebuildFullUi();
                 showToast("Dados iniciais restaurados!", false);
             }
         )));
@@ -3310,7 +3590,7 @@ public class Anotacoes extends Activity {
         // 4. Sobre
         LinearLayout aboutCard = makeSettingsCard("Sobre o Anotações");
         TextView verTv = new TextView(this);
-        verTv.setText("Versão 2.1.2");
+        verTv.setText("Versão 2.2.0");
         verTv.setTextColor(pal.textPrimary);
         verTv.setTextSize(14f);
         verTv.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
@@ -3406,7 +3686,7 @@ public class Anotacoes extends Activity {
         ht.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
         heroTitles.addView(ht);
         TextView hb = new TextView(this);
-        hb.setText("Monokai Pro Markdown · v2.1.2");
+        hb.setText("Anotações Markdown · v2.2.0");
         hb.setTextColor(pal.mkPurple);
         hb.setTextSize(11.5f);
         hb.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
@@ -3415,7 +3695,7 @@ public class Anotacoes extends Activity {
         hero.addView(heroTop);
 
         TextView hp = new TextView(this);
-        hp.setText("Organize ideias, estudos e códigos em Markdown com pastas e subpastas coloridas, busca por #tags, lixeira segura e tema Monokai Pro claro e escuro.");
+        hp.setText("Organize ideias, estudos e códigos em Markdown com pastas e subpastas coloridas, busca por #tags, lixeira segura e 9 temas personalizáveis (Monokai Pro, Nord, Tokyo Night, Modus, Everforest, Gruvbox, Srcery, Gotham e Sakura).");
         hp.setTextColor(pal.textSecondary);
         hp.setTextSize(13.5f);
         hp.setPadding(0, dp(12), 0, dp(14));
@@ -3474,7 +3754,7 @@ public class Anotacoes extends Activity {
     private View buildChangelogPage() {
         LinearLayout wrap = new LinearLayout(this);
         wrap.setOrientation(LinearLayout.VERTICAL);
-        wrap.addView(buildPageTopbar("Changelog · v2.1.2", makeBtn("Voltar ao Editor", false, false, true, v -> navigateToPage("editor", true))));
+        wrap.addView(buildPageTopbar("Changelog · v2.2.0", makeBtn("Voltar ao Editor", false, false, true, v -> navigateToPage("editor", true))));
 
         ScrollView sv = new ScrollView(this);
         LinearLayout body = new LinearLayout(this);
@@ -3632,7 +3912,7 @@ public class Anotacoes extends Activity {
         card.addView(parentDrop);
 
         TextView l3 = new TextView(this);
-        l3.setText("Cor da pasta (Monokai Pro)");
+        l3.setText("Cor da pasta");
         l3.setTextColor(pal.textSecondary);
         l3.setTextSize(12.5f);
         l3.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
@@ -3718,7 +3998,7 @@ public class Anotacoes extends Activity {
             warn.setTextColor(pal.mkOrange);
             warn.setTextSize(13f);
             warn.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
-            warn.setBackground(roundRect(0x24FC9867, pal.mkOrange, dp(1), 6));
+            warn.setBackground(roundRect(pal.orangeSoft, pal.mkOrange, dp(1), 6));
             warn.setPadding(dp(12), dp(10), dp(12), dp(10));
             LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             wp.bottomMargin = dp(10);
